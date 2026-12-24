@@ -50,7 +50,11 @@ NavigationPane {
             }
         }
 
+        if (page.isDocumentsPage)
+            documentsPage = undefined;
         page.destroy();
+        if (documentsPage)
+            documentsPage.pagePopped();
     }
 
     Page {
@@ -318,8 +322,8 @@ NavigationPane {
                 source: "asset:///SettingsPage.qml"
             },
             ComponentDefinition {
-                id: documentsSheetDefinition
-                source: "asset:///DocumentsSheet.qml"
+                id: documentsPageDefinition
+                source: "asset:///DocumentsPage.qml"
             },
             SystemPrompt {
                 id: pointsPrompt
@@ -372,24 +376,31 @@ NavigationPane {
     property bool scanForNewCard: false
     property bool hasFavouriteCard: false
 
-    property variant documentsSheet
+    property variant documentsPage
 
     function openDocuments() {
-        if (documentsSheet)
+        if (documentsPage)
             return;
-        var sheet = documentsSheetDefinition.createObject();
-        if (!sheet)
-            return;
-        sheet.closed.connect(nav.documentsClosed);
-        documentsSheet = sheet;
-        sheet.open();
+        var page = documentsPageDefinition.createObject();
+        page.navPane = nav;
+        documentsPage = page;
+        nav.push(page);
     }
 
-    function documentsClosed() {
-        var sheet = documentsSheet;
-        documentsSheet = undefined;
-        if (sheet)
-            sheet.destroy();
+    // Takes the documents and everything opened from them off the screen in one step.
+    function documentsLocked() {
+        if (!documentsPage)
+            return;
+        documentsPage = undefined;
+        var pages = nav.navigateTo(listPage);
+        for (var i = 0; pages && i < pages.length; ++i)
+            if (pages[i].closeCamera)
+                pages[i].closeCamera();
+    }
+
+    onNavigateToTransitionEnded: {
+        for (var i = 0; i < pages.length; ++i)
+            pages[i].destroy();
     }
 
     function openCard(id) {
@@ -453,6 +464,7 @@ NavigationPane {
     onCreationCompleted: {
         _cards.cardsChanged.connect(nav.reload);
         _cards.viewChanged.connect(nav.reload);
+        _docs.locked.connect(nav.documentsLocked);
         reload();
     }
 }

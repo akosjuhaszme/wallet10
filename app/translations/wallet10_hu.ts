@@ -574,9 +574,9 @@
     <message><source>Repeat the new PIN</source><translation>Új PIN még egyszer</translation></message>
 </context>
 <context>
-    <name>DocumentsSheet</name>
+    <name>DocumentsPage</name>
+    <message><source>Document saved</source><translation>Igazolvány elmentve</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
-    <message><source>Close</source><translation>Bezárás</translation></message>
     <message><source>Enter your PIN</source><translation>Írd be a PIN-t</translation></message>
     <message><source>Choose a PIN</source><translation>Válassz PIN-t</translation></message>
     <message><source>Your documents are encrypted with this PIN. Use at least 6 characters; letters are allowed and make it much stronger. A forgotten PIN cannot be recovered.</source><translation>Ez a PIN titkosítja az igazolványaidat. Legalább 6 karakter legyen; betű is lehet benne, attól sokkal erősebb. Az elfelejtett PIN-t nem lehet visszaszerezni.</translation></message>

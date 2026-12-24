@@ -70,9 +70,14 @@ Page {
             "expiry": expiry,
             "notes": notesField.text
         });
-        errorLabel.text = result.error;
-        if (result.error == "")
-            saved(result.id, documentId == "");
+        if (result.error) {
+            errorLabel.text = result.error;
+            return;
+        }
+        errorLabel.text = "";
+        var isNew = documentId == "";
+        documentId = result.id; // a second tap on Save updates the document instead of adding it again
+        editPage.saved(result.id, isNew);
     }
 
     ScrollView {
