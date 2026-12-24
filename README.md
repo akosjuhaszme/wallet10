@@ -23,7 +23,7 @@ Working now:
 - About page with a Ko-fi support link and QR code
 - Barcode types: EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Codabar, ITF, QR, or "number only"
 - Sort by name, issuer or most used
-- Back up all cards to a JSON file in Documents and restore it; import a [Catima](https://catima.app/) CSV export
+- Back up all cards to a JSON file in Documents (card photos go in a `-photos` folder next to it) and restore them; import a [Catima](https://catima.app/) CSV export
 - Hungarian UI when the phone language is Hungarian
 - Points balance and history per card, with an optional prompt after each use
 - Photos of the physical card (front and back), shown as the tile picture in grid view

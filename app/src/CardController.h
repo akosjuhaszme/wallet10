@@ -99,6 +99,10 @@ Q_SIGNALS:
     void promptAfterUseChanged(bool enabled);
 
 private:
+    bool storePhoto(int64_t cardId, const QString &side, const QString &sourcePath);
+    int exportPhotos(const std::vector<wallet::Card> &cards, const QString &dir, int *failed) const;
+    int importPhotos(int64_t cardId, const wallet::Card &card, const QString &dir);
+
     wallet::CardRepository *m_repository;
     const wallet::Clock &m_clock;
     bool m_hasRemoved;
