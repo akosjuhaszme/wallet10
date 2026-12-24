@@ -3,6 +3,8 @@
 <TS version="2.1" language="hu_HU" sourcelanguage="en_US">
 <context>
     <name>main</name>
+    <message><source>Documents</source><translation>Igazolványok</translation></message>
+    <message><source>Documents are not included in the backup.</source><translation>Az igazolványok nincsenek benne a mentésben.</translation></message>
     <message>
         <source>Cards</source>
         <translation>Kártyák</translation>
@@ -493,5 +495,141 @@
     <message><source>Support the project</source><translation>Támogasd a projektet</translation></message>
     <message><source>If Wallet10 is useful to you, you can support its development on Ko-fi. Scan the code with another phone or open the link.</source><translation>Ha hasznos számodra a Wallet10, a Ko-fin támogathatod a fejlesztését. Olvasd be a kódot egy másik telefonnal, vagy nyisd meg a linket.</translation></message>
     <message><source>Open Ko-fi</source><translation>Ko-fi megnyitása</translation></message>
+</context>
+<context>
+    <name>DocumentCameraPage</name>
+    <message><source>Front photo</source><translation>Előlap fotója</translation></message>
+    <message><source>Back photo</source><translation>Hátlap fotója</translation></message>
+    <message><source>Take photo</source><translation>Fotózás</translation></message>
+    <message><source>Encrypting the photo...</source><translation>A fotó titkosítása...</translation></message>
+    <message><source>The camera cannot save privately on this phone. Use a picture from the gallery instead.</source><translation>A kamera ezen a telefonon nem tud az app saját mappájába menteni. Válassz inkább képet a galériából.</translation></message>
+    <message><source>The camera could not be opened.</source><translation>A kamerát nem sikerült megnyitni.</translation></message>
+    <message><source>The photo could not be taken. Try again.</source><translation>A fotózás nem sikerült. Próbáld újra.</translation></message>
+    <message><source>The photo could not be saved. Use a picture from the gallery instead.</source><translation>A fotót nem sikerült elmenteni. Válassz inkább képet a galériából.</translation></message>
+    <message><source>Fill the picture with the document, then tap to take the photo.</source><translation>Töltse ki a képet az igazolvány, majd koppints a fotózáshoz.</translation></message>
+</context>
+<context>
+    <name>DocumentPage</name>
+    <message><source>Edit</source><translation>Szerkesztés</translation></message>
+    <message><source>Change front photo</source><translation>Előlap fotójának cseréje</translation></message>
+    <message><source>Change back photo</source><translation>Hátlap fotójának cseréje</translation></message>
+    <message><source>Delete</source><translation>Törlés</translation></message>
+    <message><source>Front photo</source><translation>Előlap fotója</translation></message>
+    <message><source>Back photo</source><translation>Hátlap fotója</translation></message>
+    <message><source>A photo taken here goes straight into the encrypted storage. A picture chosen from the gallery also stays in the gallery, unencrypted.</source><translation>Az itt készült fotó egyből a titkosított tárba kerül. A galériából választott kép a galériában is megmarad, titkosítatlanul.</translation></message>
+    <message><source>Take photo</source><translation>Fotózás</translation></message>
+    <message><source>Gallery</source><translation>Galéria</translation></message>
+    <message><source>Cancel</source><translation>Mégse</translation></message>
+    <message><source>Choose a photo</source><translation>Válassz képet</translation></message>
+    <message><source>Encrypted copy saved. The original is still in your gallery; delete it there if you do not need it.</source><translation>A titkosított másolat elkészült. Az eredeti kép a galériában maradt, töröld onnan, ha nincs rá szükséged.</translation></message>
+    <message><source>Delete document?</source><translation>Törlöd az igazolványt?</translation></message>
+    <message><source>The document and its photos are deleted for good. This cannot be undone.</source><translation>Az igazolvány és a fotói végleg törlődnek. Ezt nem lehet visszavonni.</translation></message>
+    <message><source>The document could not be deleted.</source><translation>Az igazolványt nem sikerült törölni.</translation></message>
+    <message><source>Add front photo</source><translation>Előlap hozzáadása</translation></message>
+    <message><source>Add back photo</source><translation>Hátlap hozzáadása</translation></message>
+    <message><source>Document number</source><translation>Okmányszám</translation></message>
+    <message><source>Name on the document</source><translation>Név az igazolványon</translation></message>
+    <message><source>Type and issuer</source><translation>Típus és kiállító</translation></message>
+    <message><source>Notes</source><translation>Jegyzetek</translation></message>
+</context>
+<context>
+    <name>DocumentPhotoPage</name>
+    <message><source>Front</source><translation>Előlap</translation></message>
+    <message><source>Back</source><translation>Hátlap</translation></message>
+    <message><source>Show back</source><translation>Hátlap</translation></message>
+    <message><source>Show front</source><translation>Előlap</translation></message>
+    <message><source>Rotate</source><translation>Forgatás</translation></message>
+    <message><source>Delete photo</source><translation>Fotó törlése</translation></message>
+    <message><source>Delete photo?</source><translation>Törlöd a fotót?</translation></message>
+    <message><source>This cannot be undone.</source><translation>Ezt nem lehet visszavonni.</translation></message>
+    <message><source>Delete</source><translation>Törlés</translation></message>
+    <message><source>Cancel</source><translation>Mégse</translation></message>
+    <message><source>There is no photo of this side.</source><translation>Erről az oldalról nincs fotó.</translation></message>
+</context>
+<context>
+    <name>DocumentPinPage</name>
+    <message><source>PIN and locking</source><translation>PIN és zárolás</translation></message>
+    <message><source>The PIN has been changed.</source><translation>A PIN megváltozott.</translation></message>
+    <message><source>Ask for the PIN again</source><translation>Kérje újra a PIN-t</translation></message>
+    <message><source>At once after leaving the app</source><translation>Azonnal, ha kilépek az appból</translation></message>
+    <message><source>After 1 minute</source><translation>1 perc után</translation></message>
+    <message><source>After 5 minutes</source><translation>5 perc után</translation></message>
+    <message><source>After 15 minutes</source><translation>15 perc után</translation></message>
+    <message><source>Change PIN</source><translation>PIN megváltoztatása</translation></message>
+    <message><source>Current PIN</source><translation>Jelenlegi PIN</translation></message>
+    <message><source>New PIN (at least 6 characters)</source><translation>Új PIN (legalább 6 karakter)</translation></message>
+    <message><source>Repeat the new PIN</source><translation>Új PIN még egyszer</translation></message>
+</context>
+<context>
+    <name>DocumentsSheet</name>
+    <message><source>Documents</source><translation>Igazolványok</translation></message>
+    <message><source>Close</source><translation>Bezárás</translation></message>
+    <message><source>Enter your PIN</source><translation>Írd be a PIN-t</translation></message>
+    <message><source>Choose a PIN</source><translation>Válassz PIN-t</translation></message>
+    <message><source>Your documents are encrypted with this PIN. Use at least 6 characters; letters are allowed and make it much stronger. A forgotten PIN cannot be recovered.</source><translation>Ez a PIN titkosítja az igazolványaidat. Legalább 6 karakter legyen; betű is lehet benne, attól sokkal erősebb. Az elfelejtett PIN-t nem lehet visszaszerezni.</translation></message>
+    <message><source>PIN</source><translation>PIN</translation></message>
+    <message><source>Repeat the PIN</source><translation>PIN még egyszer</translation></message>
+    <message><source>Unlock</source><translation>Feloldás</translation></message>
+    <message><source>Set PIN</source><translation>PIN beállítása</translation></message>
+    <message><source>Forgot the PIN?</source><translation>Elfelejtetted a PIN-t?</translation></message>
+    <message><source>These are copies for your own reference. They do not replace the original documents.</source><translation>Ezek saját használatra készült másolatok, nem helyettesítik az eredeti okmányokat.</translation></message>
+    <message><source>No documents yet. Tap "Add document" to add your first one.</source><translation>Még nincs igazolványod. Koppints az „Igazolvány hozzáadása” gombra.</translation></message>
+    <message><source>Add document</source><translation>Igazolvány hozzáadása</translation></message>
+    <message><source>Lock now</source><translation>Zárolás most</translation></message>
+    <message><source>PIN and locking</source><translation>PIN és zárolás</translation></message>
+    <message><source>Delete all documents?</source><translation>Törlöd az összes igazolványt?</translation></message>
+    <message><source>The PIN cannot be recovered. You can only delete every stored document and start again with a new PIN. Your loyalty cards are not affected.</source><translation>A PIN-t nem lehet visszaszerezni. Csak az összes tárolt igazolvány törlésével, új PIN-nel kezdheted újra. A hűségkártyáid megmaradnak.</translation></message>
+    <message><source>Delete all</source><translation>Összes törlése</translation></message>
+    <message><source>Cancel</source><translation>Mégse</translation></message>
+    <message><source>The documents could not be deleted.</source><translation>Az igazolványokat nem sikerült törölni.</translation></message>
+</context>
+<context>
+    <name>EditDocumentPage</name>
+    <message><source>Add document</source><translation>Igazolvány hozzáadása</translation></message>
+    <message><source>Edit document</source><translation>Igazolvány szerkesztése</translation></message>
+    <message><source>Cancel</source><translation>Mégse</translation></message>
+    <message><source>Save</source><translation>Mentés</translation></message>
+    <message><source>Type</source><translation>Típus</translation></message>
+    <message><source>Title (optional)</source><translation>Megnevezés (nem kötelező)</translation></message>
+    <message><source>The type is used when empty</source><translation>Ha üres, a típus lesz a neve</translation></message>
+    <message><source>Document number (optional)</source><translation>Okmányszám (nem kötelező)</translation></message>
+    <message><source>Name on the document (optional)</source><translation>Név az igazolványon (nem kötelező)</translation></message>
+    <message><source>Country or issuer (optional)</source><translation>Ország vagy kiállító (nem kötelező)</translation></message>
+    <message><source>Has an expiry date</source><translation>Van lejárati dátuma</translation></message>
+    <message><source>Expiry date</source><translation>Lejárat dátuma</translation></message>
+    <message><source>Notes (optional)</source><translation>Jegyzetek (nem kötelező)</translation></message>
+    <message><source>You can add the photos after saving.</source><translation>A fotókat mentés után tudod hozzáadni.</translation></message>
+</context>
+<context>
+    <name>DocumentController</name>
+    <message><source>Use at least %1 characters. Letters make it much stronger.</source><translation>Legalább %1 karakter legyen. Betűkkel sokkal erősebb.</translation></message>
+    <message><source>The two PINs are not the same.</source><translation>A két PIN nem egyezik.</translation></message>
+    <message><source>Please wait.</source><translation>Kérlek, várj.</translation></message>
+    <message><source>Too many wrong PINs. Try again in %1 seconds.</source><translation>Túl sok hibás PIN. Próbáld újra %1 másodperc múlva.</translation></message>
+    <message><source>Enter your PIN.</source><translation>Írd be a PIN-t.</translation></message>
+    <message><source>The key file could not be read.</source><translation>A kulcsfájlt nem sikerült beolvasni.</translation></message>
+    <message><source>Wrong PIN. Try again in %1 seconds.</source><translation>Hibás PIN. Próbáld újra %1 másodperc múlva.</translation></message>
+    <message><source>Wrong PIN.</source><translation>Hibás PIN.</translation></message>
+    <message><source>The PIN could not be processed.</source><translation>A PIN feldolgozása nem sikerült.</translation></message>
+    <message><source>The encrypted storage could not be created.</source><translation>A titkosított tárat nem sikerült létrehozni.</translation></message>
+    <message><source>The new PIN could not be saved. The old one still works.</source><translation>Az új PIN-t nem sikerült elmenteni. A régi továbbra is működik.</translation></message>
+    <message><source>The PIN is right, but the document list is damaged.</source><translation>A PIN jó, de az igazolványok listája sérült.</translation></message>
+    <message><source>Expired on %1</source><translation>Lejárt: %1</translation></message>
+    <message><source>Expires today</source><translation>Ma jár le</translation></message>
+    <message><source>Expires tomorrow</source><translation>Holnap jár le</translation></message>
+    <message><source>Expires in %1 days</source><translation>%1 nap múlva lejár</translation></message>
+    <message><source>Valid until %1</source><translation>Érvényes: %1</translation></message>
+    <message><source>The expiry date is not valid.</source><translation>A lejárat dátuma hibás.</translation></message>
+    <message><source>The document could not be saved.</source><translation>Az igazolványt nem sikerült elmenteni.</translation></message>
+    <message><source>The documents were locked. Unlock them and try again.</source><translation>Az igazolványok közben zárolódtak. Oldd fel őket, és próbáld újra.</translation></message>
+    <message><source>Could not read this picture.</source><translation>Ezt a képet nem sikerült beolvasni.</translation></message>
+    <message><source>The photo could not be saved.</source><translation>A fotót nem sikerült elmenteni.</translation></message>
+    <message><source>ID card</source><translation>Személyi igazolvány</translation></message>
+    <message><source>Passport</source><translation>Útlevél</translation></message>
+    <message><source>Driving licence</source><translation>Jogosítvány</translation></message>
+    <message><source>Student card</source><translation>Diákigazolvány</translation></message>
+    <message><source>Health insurance card</source><translation>TAJ-kártya</translation></message>
+    <message><source>Address card</source><translation>Lakcímkártya</translation></message>
+    <message><source>Other document</source><translation>Egyéb igazolvány</translation></message>
 </context>
 </TS>
