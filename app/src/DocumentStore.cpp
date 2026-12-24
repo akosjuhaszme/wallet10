@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: MIT
+#include "DocumentStore.h"
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+using wallet::Document;
+
+namespace {
+
+const size_t NameSize = 32;
+
+bool randomName(std::string *name)
+{
+    unsigned char bytes[NameSize / 2];
+    if (!pinvault::randomBytes(bytes, sizeof bytes))
+        return false;
+    static const char hex[] = "0123456789abcdef";
+    name->clear();
+    for (size_t i = 0; i < sizeof bytes; ++i) {
+        name->push_back(hex[bytes[i] >> 4]);
+        name->push_back(hex[bytes[i] & 15]);
+    }
+    return true;
+}
+
+bool readFile(const std::string &path, std::string *out)
+{
+    FILE *f = fopen(path.c_str(), "rb");
+    if (!f)
+        return false;
+    std::string data;
+    char buffer[16384];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof buffer, f)) > 0)
+        data.append(buffer, n);
+    const bool ok = ferror(f) == 0;
+    fclose(f);
+    if (ok)
+        out->swap(data);
+    return ok;
+}
+
+// Write to a side file, flush to storage, then rename over the old one.
+bool writeFile(const std::string &path, const std::string &data)
+{
+    const std::string side = path + ".new";
+    const int fd = ::open(side.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    if (fd < 0)
+        return false;
+    size_t done = 0;
+    while (done < data.size()) {
+        const ssize_t n = ::write(fd, data.data() + done, data.size() - done);
+        if (n <= 0)
+            break;
+        done += static_cast<size_t>(n);
+    }
+    const bool synced = done == data.size() && fsync(fd) == 0;
+    const bool closed = ::close(fd) == 0;
+    if (synced && closed && ::rename(side.c_str(), path.c_str()) == 0)
+        return true;
+    ::unlink(side.c_str());
+    return false;
+}
+
+void wipeDocuments(std::vector<Document> *documents)
+{
+    for (size_t i = 0; i < documents->size(); ++i) {
+        Document &d = (*documents)[i];
+        pinvault::wipe(&d.title);
+        pinvault::wipe(&d.number);
+        pinvault::wipe(&d.holder);
+        pinvault::wipe(&d.issuer);
+        pinvault::wipe(&d.expiry);
+        pinvault::wipe(&d.notes);
+    }
+    documents->clear();
+}
+
+bool endsWith(const std::string &s, const std::string &tail)
+{
+    return s.size() >= tail.size() && s.compare(s.size() - tail.size(), tail.size(), tail) == 0;
+}
+
+} // namespace
+
+DocumentStore::DocumentStore(const std::string &directory) : m_directory(directory)
+{
+    ::mkdir(m_directory.c_str(), 0700);
+}
+
+bool DocumentStore::hasVault() const
+{
+    struct stat st;
+    return ::stat(path("vault.key").c_str(), &st) == 0;
+}
+
+bool DocumentStore::readKeyFile(std::string *keyFile) const
+{
+    return readFile(path("vault.key"), keyFile);
+}
+
+bool DocumentStore::initialise(const pinvault::DataKey &key, const std::string &keyFile)
+{
+    if (hasVault() || !key.valid)
+        return false;
+    m_key = key;
+    std::vector<Document> none;
+    if (commit(&none) && writeFile(path("vault.key"), keyFile))
+        return true;
+    lock();
+    return false;
+}
+
+bool DocumentStore::replaceKeyFile(const std::string &keyFile)
+{
+    return hasVault() && pinvault::iterationsOf(keyFile) != 0 && writeFile(path("vault.key"), keyFile);
+}
+
+bool DocumentStore::open(const pinvault::DataKey &key)
+{
+    lock();
+    std::string blob, plain;
+    std::vector<Document> documents;
+    if (!readFile(path("index.bin"), &blob) || pinvault::open(key, blob, &plain) != pinvault::Ok)
+        return false;
+    const bool ok = wallet::readDocuments(plain, &documents);
+    pinvault::wipe(&plain);
+    if (!ok)
+        return false;
+    m_key = key;
+    m_documents.swap(documents);
+    removeOrphans();
+    return true;
+}
+
+void DocumentStore::lock()
+{
+    m_key.wipe();
+    wipeDocuments(&m_documents);
+}
+
+bool DocumentStore::destroy()
+{
+    lock();
+    // The key goes first: without it the rest is unreadable even if a delete fails.
+    ::unlink(path("vault.key").c_str());
+    ::unlink(path("index.bin").c_str());
+    removeOrphans();
+    return !hasVault();
+}
+
+int DocumentStore::indexOf(const std::string &id) const
+{
+    for (size_t i = 0; i < m_documents.size(); ++i)
+        if (m_documents[i].id == id)
+            return static_cast<int>(i);
+    return -1;
+}
+
+bool DocumentStore::find(const std::string &id, Document *out) const
+{
+    const int i = indexOf(id);
+    if (i < 0)
+        return false;
+    *out = m_documents[static_cast<size_t>(i)];
+    return true;
+}
+
+bool DocumentStore::commit(std::vector<Document> *next)
+{
+    if (!m_key.valid)
+        return false;
+    std::string plain = wallet::writeDocuments(*next);
+    std::string blob;
+    const bool sealed = pinvault::seal(m_key, plain, &blob) == pinvault::Ok;
+    pinvault::wipe(&plain);
+    if (!sealed || !writeFile(path("index.bin"), blob))
+        return false;
+    m_documents.swap(*next);
+    return true;
+}
+
+bool DocumentStore::put(Document *document)
+{
+    std::vector<Document> next = m_documents;
+    if (document->id.empty()) {
+        Document added = *document;
+        if (!randomName(&added.id))
+            return false;
+        added.frontFile.clear();
+        added.backFile.clear();
+        next.push_back(added);
+        if (!commit(&next))
+            return false;
+        *document = added;
+        return true;
+    }
+    const int i = indexOf(document->id);
+    if (i < 0)
+        return false;
+    Document &stored = next[static_cast<size_t>(i)];
+    document->frontFile = stored.frontFile;
+    document->backFile = stored.backFile;
+    stored = *document;
+    return commit(&next);
+}
+
+bool DocumentStore::remove(const std::string &id)
+{
+    const int i = indexOf(id);
+    if (i < 0)
+        return false;
+    const Document old = m_documents[static_cast<size_t>(i)];
+    std::vector<Document> next = m_documents;
+    next.erase(next.begin() + i);
+    if (!commit(&next))
+        return false;
+    if (!old.frontFile.empty())
+        ::unlink(photoPath(old.frontFile).c_str());
+    if (!old.backFile.empty())
+        ::unlink(photoPath(old.backFile).c_str());
+    return true;
+}
+
+bool DocumentStore::setPhoto(const std::string &id, bool front, const std::string &jpeg)
+{
+    const int i = indexOf(id);
+    std::string name;
+    if (i < 0 || jpeg.empty() || !randomName(&name))
+        return false;
+    std::string plain;
+    plain.reserve(name.size() + jpeg.size());
+    plain.append(name).append(jpeg);
+    std::string blob;
+    const bool sealed = pinvault::seal(m_key, plain, &blob) == pinvault::Ok;
+    pinvault::wipe(&plain);
+    if (!sealed || !writeFile(photoPath(name), blob))
+        return false;
+    std::vector<Document> next = m_documents;
+    Document &d = next[static_cast<size_t>(i)];
+    std::string &slot = front ? d.frontFile : d.backFile;
+    const std::string old = slot;
+    slot = name;
+    if (!commit(&next)) {
+        ::unlink(photoPath(name).c_str());
+        return false;
+    }
+    if (!old.empty())
+        ::unlink(photoPath(old).c_str());
+    return true;
+}
+
+bool DocumentStore::removePhoto(const std::string &id, bool front)
+{
+    const int i = indexOf(id);
+    if (i < 0)
+        return false;
+    std::vector<Document> next = m_documents;
+    Document &d = next[static_cast<size_t>(i)];
+    std::string &slot = front ? d.frontFile : d.backFile;
+    const std::string old = slot;
+    if (old.empty())
+        return true;
+    slot.clear();
+    if (!commit(&next))
+        return false;
+    ::unlink(photoPath(old).c_str());
+    return true;
+}
+
+bool DocumentStore::photo(const std::string &id, bool front, std::string *jpeg) const
+{
+    const int i = indexOf(id);
+    if (i < 0)
+        return false;
+    const Document &d = m_documents[static_cast<size_t>(i)];
+    const std::string &name = front ? d.frontFile : d.backFile;
+    std::string blob, plain;
+    if (name.empty() || !readFile(photoPath(name), &blob)
+        || pinvault::open(m_key, blob, &plain) != pinvault::Ok)
+        return false;
+    const bool ok = plain.size() > NameSize && plain.compare(0, NameSize, name) == 0;
+    if (ok)
+        jpeg->assign(plain, NameSize, std::string::npos);
+    pinvault::wipe(&plain);
+    return ok;
+}
+
+// Removes photos the list does not mention (an interrupted replace or delete) and side files.
+void DocumentStore::removeOrphans() const
+{
+    DIR *dir = ::opendir(m_directory.c_str());
+    if (!dir)
+        return;
+    std::vector<std::string> orphans;
+    while (struct dirent *entry = ::readdir(dir)) {
+        const std::string name(entry->d_name);
+        bool orphan = endsWith(name, ".new") || endsWith(name, ".pho");
+        for (size_t i = 0; i < m_documents.size() && orphan; ++i)
+            orphan = name != m_documents[i].frontFile + ".pho" && name != m_documents[i].backFile + ".pho";
+        if (orphan)
+            orphans.push_back(name);
+    }
+    ::closedir(dir);
+    for (size_t i = 0; i < orphans.size(); ++i)
+        ::unlink(path(orphans[i]).c_str());
+}

@@ -29,7 +29,17 @@ include(../core/core.pri)
 LIBS += -lbb
 
 SOURCES += \
-    $$PWD/src/BarcodeImage.cpp
+    $$PWD/src/BarcodeImage.cpp \
+    $$PWD/src/DocumentController.cpp \
+    $$PWD/src/DocumentStore.cpp \
+    $$PWD/src/PinVault.cpp \
+    $$files($$PWD/3rdparty/mbedtls/library/*.c)
 
 HEADERS += \
-    $$PWD/src/BarcodeImage.h
+    $$PWD/src/BarcodeImage.h \
+    $$PWD/src/DocumentController.h \
+    $$PWD/src/DocumentStore.h \
+    $$PWD/src/PinVault.h
+
+# Fetched by .github/scripts/fetch-mbedtls.sh
+INCLUDEPATH += $$PWD/3rdparty/mbedtls/include $$PWD/3rdparty/mbedtls/library

@@ -6,3 +6,5 @@ Device-*/
 Simulator-*/
 .metadata/
 *.user
+app/3rdparty/
+app/assets/licenses/mbedtls-LICENSE.txt

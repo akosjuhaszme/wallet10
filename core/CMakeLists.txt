@@ -4,6 +4,7 @@ add_library(wallet_core STATIC
     src/CardValidator.cpp
     src/CatimaImporter.cpp
     src/Gs1.cpp
+    src/Document.cpp
     src/EanEncoder.cpp
     src/InMemoryCardRepository.cpp
     src/Code39Encoder.cpp

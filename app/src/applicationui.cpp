@@ -17,6 +17,7 @@
 
 #include "BarcodeImage.h"
 #include "CardController.h"
+#include "DocumentController.h"
 #include "SqlCardRepository.h"
 #include "wallet/InMemoryCardRepository.h"
 
@@ -32,7 +33,8 @@ using namespace bb::cascades;
 ApplicationUI::ApplicationUI(QObject *parent) :
     QObject(parent),
     m_repository(0),
-    m_cards(0)
+    m_cards(0),
+    m_documents(0)
 {
     QString error;
     wallet::SqlCardRepository *sql = new wallet::SqlCardRepository(&error);
@@ -46,9 +48,12 @@ ApplicationUI::ApplicationUI(QObject *parent) :
     }
     m_cards = new CardController(m_repository, m_clock, this);
 
+    m_documents = new DocumentController(this);
+
     BarcodeImage *barcodes = new BarcodeImage(this);
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
     qml->setContextProperty("_cards", m_cards);
+    qml->setContextProperty("_docs", m_documents);
     qml->setContextProperty("_barcodes", barcodes);
     if (!qml->hasErrors()) {
         AbstractPane *root = qml->createRootObject<AbstractPane>();
