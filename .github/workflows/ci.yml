@@ -63,8 +63,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: TEMP show SDK headers
         run: |
-          for h in Camera CameraSettings Image Application SystemPrompt SystemUiInputField DateTimePicker TextField TextFieldInputMode; do
-            f=$(find / -name "$h" -o -name "$h.hpp" -o -name "$h.h" 2>/dev/null | grep -E '/bb/(cascades|system)' | head -3)
+          for h in core/application resources/image pickers/datetimepicker controls/datetimepicker textfieldinputmode controls/textfield systemdialog resources/imageview controls/imageview; do
+            f=$(find /opt/bb10-sdk -ipath "*/bb/*$h.h*" | head -2)
             for x in $f; do echo "@@@ $x"; grep -vE '^ *\*|^ */\*' "$x" | grep -vE '^\s*$' || true; done
           done
       - name: Install Qt Linguist tools
