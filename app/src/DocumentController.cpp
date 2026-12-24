@@ -1,0 +1,548 @@
+// SPDX-License-Identifier: MIT
+#include "DocumentController.h"
+
+#include <QBuffer>
+#include <QDate>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QMap>
+#include <QSettings>
+#include <QThread>
+#include <QtGui/QImage>
+#include <QtGui/QTransform>
+
+#include <bb/cascades/Application>
+#include <bb/cascades/Image>
+
+namespace {
+
+const int MinPinLength = 6;
+const int MaxPhotoSide = 2048;
+const int FreeAttempts = 5;
+
+QString fromStd(const std::string &s)
+{
+    return QString::fromUtf8(s.data(), static_cast<int>(s.size()));
+}
+
+std::string toStd(const QString &s)
+{
+    const QByteArray utf8 = s.toUtf8();
+    return std::string(utf8.constData(), static_cast<size_t>(utf8.size()));
+}
+
+std::string trimmed(const QVariant &value)
+{
+    return toStd(value.toString().trimmed());
+}
+
+std::string today()
+{
+    return toStd(QDate::currentDate().toString("yyyy-MM-dd"));
+}
+
+bool encodeJpeg(const QImage &image, std::string *jpeg)
+{
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "JPG", 88))
+        return false;
+    jpeg->assign(bytes.constData(), static_cast<size_t>(bytes.size()));
+    return true;
+}
+
+QImage upright(const QImage &image, int exifOrientation)
+{
+    QTransform turn;
+    switch (exifOrientation) {
+    case 2: return image.mirrored(true, false);
+    case 3: turn.rotate(180); break;
+    case 4: return image.mirrored(false, true);
+    case 5: turn.rotate(90); return image.mirrored(false, true).transformed(turn);
+    case 6: turn.rotate(90); break;
+    case 7: turn.rotate(90); return image.mirrored(true, false).transformed(turn);
+    case 8: turn.rotate(270); break;
+    default: return image;
+    }
+    return image.transformed(turn);
+}
+
+} // namespace
+
+// Key derivation off the UI thread. Uses only QThread's own signals, so it needs no moc.
+class PinJob : public QThread
+{
+public:
+    enum Kind { Create, Unlock, Change };
+
+    PinJob(Kind k, QObject *parent) : QThread(parent), kind(k), result(pinvault::Failed) {}
+    virtual ~PinJob()
+    {
+        pinvault::wipe(&pin);
+        pinvault::wipe(&newPin);
+    }
+
+    Kind kind;
+    std::string pin;       // current PIN (Unlock, Change)
+    std::string newPin;    // Create, Change
+    std::string keyFile;   // in: current; out: new one for Create and Change
+    pinvault::DataKey key;
+    pinvault::Result result;
+
+protected:
+    virtual void run()
+    {
+        if (kind != Create) {
+            result = pinvault::unlock(keyFile, pin, &key);
+            if (kind == Unlock || result != pinvault::Ok)
+                return;
+        }
+        const unsigned iterations = pinvault::calibrateIterations(1000, 50000, 2000000);
+        result = kind == Create ? pinvault::create(newPin, iterations, &key, &keyFile)
+                                : pinvault::rewrap(key, newPin, iterations, &keyFile);
+    }
+};
+
+DocumentController::DocumentController(QObject *parent)
+    : QObject(parent), m_store(toStd(QDir::homePath() + "/documents")), m_job(0),
+      m_covered(false), m_asleep(false), m_awaySince(0)
+{
+    clearCaptures();
+    m_awayTimer.setSingleShot(true);
+    connect(&m_awayTimer, SIGNAL(timeout()), this, SLOT(onAwayTimeout()));
+    QObject *app = bb::cascades::Application::instance();
+    connect(app, SIGNAL(thumbnail()), this, SLOT(onCovered()));
+    connect(app, SIGNAL(invisible()), this, SLOT(onCovered()));
+    connect(app, SIGNAL(asleep()), this, SLOT(onAsleep()));
+    connect(app, SIGNAL(fullscreen()), this, SLOT(onUncovered()));
+    connect(app, SIGNAL(awake()), this, SLOT(onAwake()));
+}
+
+DocumentController::~DocumentController()
+{
+    if (m_job)
+        m_job->wait();
+    m_store.lock();
+    clearCaptures();
+}
+
+int DocumentController::lockMinutes() const
+{
+    const int minutes = QSettings().value("documents/lockMinutes", 1).toInt();
+    return qBound(0, minutes, 60);
+}
+
+void DocumentController::setLockMinutes(int minutes)
+{
+    if (minutes == lockMinutes())
+        return;
+    QSettings().setValue("documents/lockMinutes", qBound(0, minutes, 60));
+    Q_EMIT lockMinutesChanged();
+}
+
+// --- PIN -------------------------------------------------------------------------------------
+
+QString DocumentController::checkNewPin(const QString &pin, const QString &repeated) const
+{
+    if (pin.length() < MinPinLength)
+        return tr("Use at least %1 characters. Letters make it much stronger.").arg(MinPinLength);
+    if (pin != repeated)
+        return tr("The two PINs are not the same.");
+    return QString();
+}
+
+int DocumentController::blockedSeconds() const
+{
+    QSettings settings;
+    const uint until = settings.value("documents/blockedUntil", 0).toUInt();
+    const uint now = QDateTime::currentDateTime().toTime_t();
+    // Never longer than the longest wait, in case the clock was set back.
+    return until > now ? int(qMin(until - now, 900u)) : 0;
+}
+
+void DocumentController::noteFailure()
+{
+    QSettings settings;
+    const int failures = settings.value("documents/failures", 0).toInt() + 1;
+    settings.setValue("documents/failures", failures);
+    if (failures >= FreeAttempts) {
+        // 30 s, 60 s, 120 s ... up to 15 minutes.
+        const int wait = qMin(900, 30 << qMin(failures - FreeAttempts, 5));
+        settings.setValue("documents/blockedUntil", QDateTime::currentDateTime().toTime_t() + uint(wait));
+    }
+    settings.sync();
+}
+
+void DocumentController::clearFailures()
+{
+    QSettings settings;
+    settings.remove("documents/failures");
+    settings.remove("documents/blockedUntil");
+}
+
+void DocumentController::start(PinJob *job)
+{
+    m_job = job;
+    connect(job, SIGNAL(finished()), this, SLOT(onJobFinished()));
+    job->start();
+    Q_EMIT stateChanged();
+}
+
+QString DocumentController::createPin(const QString &pin, const QString &repeated)
+{
+    if (m_job || hasVault())
+        return tr("Please wait.");
+    const QString problem = checkNewPin(pin, repeated);
+    if (!problem.isEmpty())
+        return problem;
+    PinJob *job = new PinJob(PinJob::Create, this);
+    job->newPin = toStd(pin);
+    start(job);
+    return QString();
+}
+
+QString DocumentController::unlock(const QString &pin)
+{
+    if (m_job)
+        return tr("Please wait.");
+    const int wait = blockedSeconds();
+    if (wait > 0)
+        return tr("Too many wrong PINs. Try again in %1 seconds.").arg(wait);
+    if (pin.isEmpty())
+        return tr("Enter your PIN.");
+    PinJob *job = new PinJob(PinJob::Unlock, this);
+    job->pin = toStd(pin);
+    if (!m_store.readKeyFile(&job->keyFile)) {
+        delete job;
+        return tr("The key file could not be read.");
+    }
+    start(job);
+    return QString();
+}
+
+QString DocumentController::changePin(const QString &oldPin, const QString &pin, const QString &repeated)
+{
+    if (m_job || !unlocked())
+        return tr("Please wait.");
+    const int wait = blockedSeconds();
+    if (wait > 0)
+        return tr("Too many wrong PINs. Try again in %1 seconds.").arg(wait);
+    const QString problem = checkNewPin(pin, repeated);
+    if (!problem.isEmpty())
+        return problem;
+    PinJob *job = new PinJob(PinJob::Change, this);
+    job->pin = toStd(oldPin);
+    job->newPin = toStd(pin);
+    if (!m_store.readKeyFile(&job->keyFile)) {
+        delete job;
+        return tr("The key file could not be read.");
+    }
+    start(job);
+    return QString();
+}
+
+void DocumentController::onJobFinished()
+{
+    PinJob *job = m_job;
+    if (!job)
+        return;
+    m_job = 0;
+    QString error;
+    if (job->result == pinvault::WrongPin) {
+        noteFailure();
+        const int wait = blockedSeconds();
+        error = wait > 0 ? tr("Wrong PIN. Try again in %1 seconds.").arg(wait) : tr("Wrong PIN.");
+    } else if (job->result != pinvault::Ok) {
+        error = tr("The PIN could not be processed.");
+    } else if (job->kind == PinJob::Create) {
+        if (!m_store.initialise(job->key, job->keyFile))
+            error = tr("The encrypted storage could not be created.");
+    } else if (job->kind == PinJob::Change) {
+        if (!m_store.replaceKeyFile(job->keyFile))
+            error = tr("The new PIN could not be saved. The old one still works.");
+    } else if (!m_store.open(job->key)) {
+        error = tr("The PIN is right, but the document list is damaged.");
+    }
+    if (job->result == pinvault::Ok)
+        clearFailures();
+    job->deleteLater();
+
+    // The app may have been left while the PIN was being checked.
+    if (m_awaySince != 0 && m_store.isOpen() && !m_awayTimer.isActive()) {
+        if (lockMinutes() == 0)
+            m_store.lock();
+        else
+            m_awayTimer.start(lockMinutes() * 60000);
+    }
+    Q_EMIT stateChanged();
+    Q_EMIT documentsChanged();
+    Q_EMIT pinFinished(error);
+}
+
+void DocumentController::lock()
+{
+    if (!m_store.isOpen())
+        return;
+    m_store.lock();
+    m_awayTimer.stop();
+    clearCaptures();
+    Q_EMIT stateChanged();
+    Q_EMIT locked();
+}
+
+bool DocumentController::resetAll()
+{
+    if (m_job)
+        return false;
+    const bool ok = m_store.destroy();
+    clearCaptures();
+    if (ok)
+        clearFailures();
+    Q_EMIT stateChanged();
+    Q_EMIT documentsChanged();
+    return ok;
+}
+
+// --- Auto-lock -------------------------------------------------------------------------------
+
+void DocumentController::onCovered()
+{
+    m_covered = true;
+    presenceChanged();
+}
+
+void DocumentController::onUncovered()
+{
+    m_covered = false;
+    m_asleep = false;
+    presenceChanged();
+}
+
+void DocumentController::onAsleep()
+{
+    m_asleep = true;
+    presenceChanged();
+}
+
+void DocumentController::onAwake()
+{
+    m_asleep = false;
+    presenceChanged();
+}
+
+void DocumentController::presenceChanged()
+{
+    const bool away = m_covered || m_asleep;
+    const uint now = QDateTime::currentDateTime().toTime_t();
+    if (m_awaySince != 0) {
+        // The timer may not have run while the phone slept, so check the clock as well.
+        if (now < m_awaySince || now - m_awaySince >= uint(lockMinutes()) * 60)
+            lock();
+        if (!away) {
+            m_awaySince = 0;
+            m_awayTimer.stop();
+        }
+    } else if (away) {
+        m_awaySince = now;
+        if (lockMinutes() == 0)
+            lock();
+        else if (m_store.isOpen())
+            m_awayTimer.start(lockMinutes() * 60000);
+    }
+}
+
+void DocumentController::onAwayTimeout()
+{
+    if (m_awaySince != 0)
+        lock();
+}
+
+// --- Documents -------------------------------------------------------------------------------
+
+QVariantMap DocumentController::toVariant(const wallet::Document &document) const
+{
+    QVariantMap map;
+    map["id"] = fromStd(document.id);
+    map["type"] = fromStd(document.type);
+    map["typeLabel"] = typeLabel(fromStd(document.type));
+    map["title"] = fromStd(document.title);
+    map["number"] = fromStd(document.number);
+    map["holder"] = fromStd(document.holder);
+    map["issuer"] = fromStd(document.issuer);
+    map["expiry"] = fromStd(document.expiry);
+    map["notes"] = fromStd(document.notes);
+    map["hasFront"] = !document.frontFile.empty();
+    map["hasBack"] = !document.backFile.empty();
+
+    const std::string now = today();
+    const wallet::ExpiryState state = wallet::expiryState(document, now);
+    const int left = static_cast<int>(wallet::daysBetween(now, document.expiry));
+    QString key = "none";
+    QString text;
+    if (state == wallet::ExpiryPassed) {
+        key = "passed";
+        text = tr("Expired on %1").arg(fromStd(document.expiry));
+    } else if (state == wallet::ExpirySoon) {
+        key = "soon";
+        text = left == 0 ? tr("Expires today")
+                         : (left == 1 ? tr("Expires tomorrow") : tr("Expires in %1 days").arg(left));
+    } else if (state == wallet::ExpiryOk) {
+        key = "ok";
+        text = tr("Valid until %1").arg(fromStd(document.expiry));
+    }
+    map["expiryState"] = key;
+    map["expiryText"] = text;
+    return map;
+}
+
+QVariantList DocumentController::documents() const
+{
+    // Sorted by title, ignoring case.
+    QMap<QString, QVariant> sorted;
+    const std::vector<wallet::Document> &all = m_store.documents();
+    for (size_t i = 0; i < all.size(); ++i)
+        sorted.insertMulti(fromStd(all[i].title).toLower(), toVariant(all[i]));
+    return sorted.values();
+}
+
+QVariantMap DocumentController::document(const QString &id) const
+{
+    wallet::Document found;
+    return m_store.find(toStd(id), &found) ? toVariant(found) : QVariantMap();
+}
+
+QVariantMap DocumentController::save(const QVariantMap &map)
+{
+    QVariantMap result;
+    wallet::Document d;
+    d.id = trimmed(map.value("id"));
+    d.type = trimmed(map.value("type"));
+    d.title = trimmed(map.value("title"));
+    d.number = trimmed(map.value("number"));
+    d.holder = trimmed(map.value("holder"));
+    d.issuer = trimmed(map.value("issuer"));
+    d.expiry = trimmed(map.value("expiry"));
+    d.notes = trimmed(map.value("notes"));
+    if (d.title.empty())
+        d.title = toStd(typeLabel(fromStd(d.type)));
+    if (!d.expiry.empty() && !wallet::isValidDate(d.expiry))
+        result["error"] = tr("The expiry date is not valid.");
+    else if (!m_store.put(&d))
+        result["error"] = tr("The document could not be saved.");
+    else
+        result["error"] = QString();
+    result["id"] = fromStd(d.id);
+    if (result["error"].toString().isEmpty())
+        Q_EMIT documentsChanged();
+    return result;
+}
+
+bool DocumentController::remove(const QString &id)
+{
+    const bool ok = m_store.remove(toStd(id));
+    if (ok)
+        Q_EMIT documentsChanged();
+    return ok;
+}
+
+// --- Photos ----------------------------------------------------------------------------------
+
+QVariant DocumentController::photo(const QString &id, bool front) const
+{
+    std::string jpeg;
+    if (!m_store.photo(toStd(id), front, &jpeg))
+        return QVariant();
+    const QByteArray bytes(jpeg.data(), static_cast<int>(jpeg.size()));
+    pinvault::wipe(&jpeg);
+    return QVariant::fromValue(bb::cascades::Image(bytes));
+}
+
+QString DocumentController::importPhoto(const QString &id, bool front, const QString &path, bool deleteSource)
+{
+    const QString local = path.startsWith("file://") ? path.mid(7) : path;
+    QByteArray bytes;
+    QFile file(local);
+    if (file.open(QIODevice::ReadOnly)) {
+        bytes = file.readAll();
+        file.close();
+    }
+    if (deleteSource)
+        QFile::remove(local);
+    if (!m_store.isOpen())
+        return tr("The documents were locked. Unlock them and try again.");
+
+    QImage image = QImage::fromData(bytes);
+    if (image.isNull())
+        return tr("Could not read this picture.");
+    if (image.width() > MaxPhotoSide || image.height() > MaxPhotoSide)
+        image = image.scaled(MaxPhotoSide, MaxPhotoSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    image = upright(image, wallet::jpegOrientation(
+        reinterpret_cast<const unsigned char *>(bytes.constData()), static_cast<size_t>(bytes.size())));
+
+    std::string jpeg;
+    const bool ok = encodeJpeg(image, &jpeg) && m_store.setPhoto(toStd(id), front, jpeg);
+    pinvault::wipe(&jpeg);
+    if (!ok)
+        return tr("The photo could not be saved.");
+    Q_EMIT documentsChanged();
+    return QString();
+}
+
+bool DocumentController::rotatePhoto(const QString &id, bool front)
+{
+    std::string jpeg;
+    if (!m_store.photo(toStd(id), front, &jpeg))
+        return false;
+    const QImage image = QImage::fromData(reinterpret_cast<const uchar *>(jpeg.data()), static_cast<int>(jpeg.size()));
+    QTransform turn;
+    turn.rotate(90);
+    const bool ok = !image.isNull() && encodeJpeg(image.transformed(turn), &jpeg)
+                    && m_store.setPhoto(toStd(id), front, jpeg);
+    pinvault::wipe(&jpeg);
+    if (ok)
+        Q_EMIT documentsChanged();
+    return ok;
+}
+
+bool DocumentController::removePhoto(const QString &id, bool front)
+{
+    const bool ok = m_store.removePhoto(toStd(id), front);
+    if (ok)
+        Q_EMIT documentsChanged();
+    return ok;
+}
+
+QString DocumentController::captureFolder()
+{
+    const QString folder = QDir::homePath() + "/capture";
+    QDir().mkpath(folder);
+    return folder;
+}
+
+// Plain pictures the camera page left behind (e.g. the app was closed right after the shot).
+void DocumentController::clearCaptures() const
+{
+    QDir folder(QDir::homePath() + "/capture");
+    const QStringList names = folder.entryList(QDir::Files);
+    for (int i = 0; i < names.size(); ++i)
+        folder.remove(names.at(i));
+}
+
+// --- Types -----------------------------------------------------------------------------------
+
+QStringList DocumentController::typeKeys() const
+{
+    return QStringList() << "id" << "passport" << "driving" << "student" << "health" << "address" << "other";
+}
+
+QString DocumentController::typeLabel(const QString &key) const
+{
+    if (key == "id")       return tr("ID card");
+    if (key == "passport") return tr("Passport");
+    if (key == "driving")  return tr("Driving licence");
+    if (key == "student")  return tr("Student card");
+    if (key == "health")   return tr("Health insurance card");
+    if (key == "address")  return tr("Address card");
+    return tr("Other document");
+}

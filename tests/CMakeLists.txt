@@ -5,6 +5,7 @@ add_executable(wallet_tests
     test_backup.cpp
     test_catima_importer.cpp
     test_gs1.cpp
+    test_document.cpp
     test_ean.cpp
     test_upce.cpp
     test_inmemory_repository.cpp

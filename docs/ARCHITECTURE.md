@@ -108,7 +108,7 @@ The app is a general wallet. M1–M4 only implement **loyalty cards**, but the m
 | 1 | Loyalty card (barcode) | M1 |
 | 2 | Identity document copy (encrypted) | M5 |
 
-Documents get their own table (`documents`) with encrypted columns and photos stored as encrypted files; they share list/grid UI with cards but never the unencrypted code paths. Details will be decided in an ADR at the start of M5.
+Documents live in encrypted files outside the card database (`DocumentStore`, `PinVault`) and never use the unencrypted card code paths. See [ADR-0003](adr/0003-encrypted-documents.md).
 
 ## Out of scope
 

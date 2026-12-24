@@ -2,7 +2,7 @@
 
 **Open-source card wallet for BlackBerry 10** (Passport, Classic, Q10, Z30, ...).
 Keep every loyalty card on your phone: scan the barcode once, show it at the till, track your points.
-Later also: encrypted copies of your ID documents.
+It also keeps encrypted copies of your ID documents behind a PIN.
 
 *Not related to the discontinued BlackBerry Wallet app.*
 
@@ -28,12 +28,14 @@ Working now:
 - Points balance and history per card, with an optional prompt after each use
 - Photos of the physical card (front and back), shown as the tile picture in grid view
 - List or grid view (2-4 columns), a quick-barcode action for a favourite card, and an Active Frame
+- ID documents (ID card, passport, driving licence, student card, ...): front and back photos, number and expiry date, encrypted with a PIN
+  ([how it works and its limits](docs/adr/0003-encrypted-documents.md)). They are not part of the JSON backup and do not replace the originals
 
 Planned:
 
 - Custom logos on cards
 - Optional preset programs per region (community maintained)
-- Copies of ID documents (ID card, driving licence, passport, insurance card): photos and key fields, encrypted and behind an app lock
+- Encrypted export of the ID documents, expiry reminders
 
 Magnetic-stripe-only cards cannot be supported – there is no way to emulate a stripe from a phone.
 
@@ -68,6 +70,10 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+### Encrypted documents tests
+
+`bash tests/vault/run.sh` (fetches Mbed TLS on first use).
+
 ### BB10 app
 
 See [docs/DEV_SETUP.md](docs/DEV_SETUP.md) and [app/README.md](app/README.md). You need the BlackBerry 10 Native SDK (API level 10.3.1.995) (Momentics IDE or command line tools) and a device in development mode.
@@ -97,4 +103,4 @@ If you enjoy using Wallet10 and would like to support its development, you can [
 
 ## License
 
-[MIT](LICENSE). Third-party code: [doctest](https://github.com/doctest/doctest) (MIT, tests only).
+[MIT](LICENSE). Third-party code: [doctest](https://github.com/doctest/doctest) (MIT, tests only), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0, fetched at build time).

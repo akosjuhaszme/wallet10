@@ -247,6 +247,11 @@ NavigationPane {
                 }
             },
             ActionItem {
+                title: qsTr("Documents")
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: nav.openDocuments()
+            },
+            ActionItem {
                 title: qsTr("Sort")
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
@@ -263,7 +268,8 @@ NavigationPane {
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
                     var result = _cards.exportBackup();
-                    toast.body = result.message;
+                    toast.body = result.ok && _docs.hasVault
+                        ? result.message + " " + qsTr("Documents are not included in the backup.") : result.message;
                     toast.show();
                 }
             },
@@ -296,6 +302,10 @@ NavigationPane {
             ComponentDefinition {
                 id: settingsPageDefinition
                 source: "asset:///SettingsPage.qml"
+            },
+            ComponentDefinition {
+                id: documentsSheetDefinition
+                source: "asset:///DocumentsSheet.qml"
             },
             SystemPrompt {
                 id: pointsPrompt
@@ -356,6 +366,26 @@ NavigationPane {
     property variant editor
     property bool scanForNewCard: false
     property bool hasFavouriteCard: false
+
+    property variant documentsSheet
+
+    function openDocuments() {
+        if (documentsSheet)
+            return;
+        var sheet = documentsSheetDefinition.createObject();
+        if (!sheet)
+            return;
+        sheet.closed.connect(nav.documentsClosed);
+        documentsSheet = sheet;
+        sheet.open();
+    }
+
+    function documentsClosed() {
+        var sheet = documentsSheet;
+        documentsSheet = undefined;
+        if (sheet)
+            sheet.destroy();
+    }
 
     function openCard(id) {
         if (!id)

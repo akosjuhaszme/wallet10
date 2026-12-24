@@ -31,9 +31,20 @@ add_custom_command(
 )
 add_custom_target(wallet10_translations ALL DEPENDS "${TRANSLATION_QM}")
 
+# Mbed TLS (Apache-2.0), fetched by .github/scripts/fetch-mbedtls.sh into 3rdparty/mbedtls (pinned tag).
+# Used for the encrypted ID documents (PBKDF2, AES-GCM, random numbers).
+set(MBEDTLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/mbedtls")
+if(NOT EXISTS "${MBEDTLS_DIR}/library/gcm.c")
+    message(FATAL_ERROR "Mbed TLS missing: run .github/scripts/fetch-mbedtls.sh")
+endif()
+file(GLOB MBEDTLS_SOURCES "${MBEDTLS_DIR}/library/*.c")
+add_library(mbedtls_bundled STATIC ${MBEDTLS_SOURCES})
+set_target_properties(mbedtls_bundled PROPERTIES C_EXTENSIONS ON)
+target_include_directories(mbedtls_bundled PUBLIC "${MBEDTLS_DIR}/include" PRIVATE "${MBEDTLS_DIR}/library")
+
 file(GLOB WALLET_CORE_SOURCES CONFIGURE_DEPENDS "${WALLET_ROOT}/core/src/*.cpp")
 
-qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/CardController.h src/BarcodeImage.h)
+qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/CardController.h src/DocumentController.h src/BarcodeImage.h)
 
 add_executable(wallet10
     src/main.cpp
@@ -43,6 +54,9 @@ add_executable(wallet10
     src/SqlCardRepository.h
     src/SqlCardRepositoryMapping.h
     src/BarcodeImage.cpp
+    src/DocumentController.cpp
+    src/DocumentStore.cpp
+    src/PinVault.cpp
     ${WALLET_CORE_SOURCES}
     "${WALLET_ROOT}/third_party/qrcodegen/qrcodegen.c"
     ${MOC_SOURCES}
@@ -68,6 +82,7 @@ target_link_libraries(wallet10 PRIVATE
     QtSql
     sqlite3
     z
+    mbedtls_bundled
     QtXmlPatterns
     QtGui
     QtNetwork

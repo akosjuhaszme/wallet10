@@ -22,6 +22,14 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  vault:
+    name: Encrypted document store tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: bash tests/vault/run.sh
+
   core-gcc48:
     name: Core tests (GCC 4.8, like the BB10 NDK)
     runs-on: ubuntu-latest
@@ -61,18 +69,22 @@ jobs:
     container: ghcr.io/xiazy/blackberry10-toolchain@sha256:60ce49510a37ed92368cca010bbaabf97b12d209b9fab179e8491b266bb2578f
     steps:
       - uses: actions/checkout@v4
-      - name: TEMP show SDK headers
-        run: |
-          for h in core/application resources/image pickers/datetimepicker controls/datetimepicker textfieldinputmode controls/textfield systemdialog resources/imageview controls/imageview; do
-            f=$(find /opt/bb10-sdk -ipath "*/bb/*$h.h*" | head -2)
-            for x in $f; do echo "@@@ $x"; grep -vE '^ *\*|^ */\*' "$x" | grep -vE '^\s*$' || true; done
-          done
       - name: Install Qt Linguist tools
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qttools5-dev-tools
       - name: QML lint (Cascades / Qt 4.8)
         run: bash .github/scripts/qml-lint.sh
+      - name: Fetch Mbed TLS (Apache-2.0, pinned; keep the tag in step with fetch-mbedtls.sh)
+        uses: actions/checkout@v4
+        with:
+          repository: Mbed-TLS/mbedtls
+          ref: v3.6.8
+          path: app/3rdparty/mbedtls
+          submodules: false
+          persist-credentials: false
+      - name: Bundle third-party license
+        run: bash .github/scripts/fetch-mbedtls.sh
       - name: Build and package unsigned dev .bar
         env:
           BB10_CONFIGURATION: Device-CMake

@@ -22,6 +22,7 @@
 
 namespace wallet { class CardRepository; }
 class CardController;
+class DocumentController;
 
 class ApplicationUI : public QObject
 {
@@ -35,6 +36,7 @@ private:
     QtClock m_clock;
     wallet::CardRepository *m_repository;
     CardController *m_cards;
+    DocumentController *m_documents;
 };
 
 #endif
