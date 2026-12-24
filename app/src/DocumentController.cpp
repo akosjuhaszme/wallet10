@@ -446,6 +446,14 @@ bool DocumentController::remove(const QString &id)
     return ok;
 }
 
+bool DocumentController::undoRemove()
+{
+    const bool ok = m_store.restoreRemoved();
+    if (ok)
+        Q_EMIT documentsChanged();
+    return ok;
+}
+
 // --- Photos ----------------------------------------------------------------------------------
 
 QVariant DocumentController::photo(const QString &id, bool front) const

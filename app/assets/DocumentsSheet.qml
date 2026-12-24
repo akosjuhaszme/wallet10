@@ -35,6 +35,7 @@ Sheet {
             page.navPane = nav;
             page.photoRequested.connect(nav.openCamera);
             page.editRequested.connect(nav.openEditor);
+            page.deleted.connect(nav.documentDeleted);
             page.documentId = id;
             nav.push(page);
         }
@@ -60,6 +61,12 @@ Sheet {
             page.finished.connect(nav.closePage);
             sheet.cameraPage = page;
             nav.push(page);
+        }
+
+        function documentDeleted(title) {
+            nav.pop();
+            undoToast.body = qsTr("\"%1\" deleted").arg(title);
+            undoToast.show();
         }
 
         function closePage() {
@@ -227,6 +234,12 @@ Sheet {
                     onTriggered: nav.openEditor("")
                 },
                 ActionItem {
+                    title: qsTr("Undo delete")
+                    enabled: _docs.canUndoRemove
+                    ActionBar.placement: ActionBarPlacement.InOverflow
+                    onTriggered: _docs.undoRemove()
+                },
+                ActionItem {
                     title: qsTr("Lock now")
                     enabled: _docs.unlocked
                     ActionBar.placement: ActionBarPlacement.InOverflow
@@ -258,6 +271,15 @@ Sheet {
         ComponentDefinition {
             id: pinPageDefinition
             source: "asset:///DocumentPinPage.qml"
+        },
+        SystemToast {
+            id: undoToast
+            button.label: qsTr("Undo")
+            button.enabled: true
+            onFinished: {
+                if (value == SystemUiResult.ButtonSelection)
+                    _docs.undoRemove();
+            }
         },
         SystemDialog {
             id: resetDialog

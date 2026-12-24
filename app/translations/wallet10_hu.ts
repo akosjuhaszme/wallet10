@@ -535,7 +535,7 @@
     <message><source>Choose a photo</source><translation>Válassz képet</translation></message>
     <message><source>Encrypted copy saved. The original is still in your gallery; delete it there if you do not need it.</source><translation>A titkosított másolat elkészült. Az eredeti kép a galériában maradt, töröld onnan, ha nincs rá szükséged.</translation></message>
     <message><source>Delete document?</source><translation>Törlöd az igazolványt?</translation></message>
-    <message><source>The document and its photos are deleted for good. This cannot be undone.</source><translation>Az igazolvány és a fotói végleg törlődnek. Ezt nem lehet visszavonni.</translation></message>
+    <message><source>You can undo this until the documents lock or you delete another one. After that the document and its photos are gone for good.</source><translation>Visszavonhatod, amíg az igazolványok nem zárolódnak, vagy nem törölsz egy másikat. Utána az igazolvány és a fotói végleg elvesznek.</translation></message>
     <message><source>The document could not be deleted.</source><translation>Az igazolványt nem sikerült törölni.</translation></message>
     <message><source>Add front photo</source><translation>Előlap hozzáadása</translation></message>
     <message><source>Add back photo</source><translation>Hátlap hozzáadása</translation></message>
@@ -587,6 +587,9 @@
     <message><source>These are copies for your own reference. They do not replace the original documents.</source><translation>Ezek saját használatra készült másolatok, nem helyettesítik az eredeti okmányokat.</translation></message>
     <message><source>No documents yet. Tap "Add document" to add your first one.</source><translation>Még nincs igazolványod. Koppints az „Igazolvány hozzáadása” gombra.</translation></message>
     <message><source>Add document</source><translation>Igazolvány hozzáadása</translation></message>
+    <message><source>"%1" deleted</source><translation>„%1” törölve</translation></message>
+    <message><source>Undo</source><translation>Visszavonás</translation></message>
+    <message><source>Undo delete</source><translation>Törlés visszavonása</translation></message>
     <message><source>Lock now</source><translation>Zárolás most</translation></message>
     <message><source>PIN and locking</source><translation>PIN és zárolás</translation></message>
     <message><source>Delete all documents?</source><translation>Törlöd az összes igazolványt?</translation></message>
