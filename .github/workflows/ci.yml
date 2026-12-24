@@ -69,6 +69,10 @@ jobs:
     container: ghcr.io/xiazy/blackberry10-toolchain@sha256:60ce49510a37ed92368cca010bbaabf97b12d209b9fab179e8491b266bb2578f
     steps:
       - uses: actions/checkout@v4
+      - name: TEMP show SDK headers
+        run: |
+          D=/opt/bb10-sdk/target/qnx6/usr/include/bb/cascades
+          for x in $(find $D -iname 'navigationpane.h' -o -iname 'sheet.h' -o -iname 'menu.h'); do echo "@@@ $x"; cat "$x"; done
       - name: Install Qt Linguist tools
         run: |
           apt-get update -qq
