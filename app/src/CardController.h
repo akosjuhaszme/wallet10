@@ -33,7 +33,11 @@ public:
     Q_PROPERTY(QString sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
     Q_PROPERTY(QString viewMode READ viewMode WRITE setViewMode NOTIFY viewChanged)
     Q_PROPERTY(int gridColumns READ gridColumns WRITE setGridColumns NOTIFY viewChanged)
+    // Name of the last deleted card while undoRemove() can bring it back, otherwise "".
+    Q_PROPERTY(QString removedName READ removedName NOTIFY cardsChanged)
     Q_PROPERTY(bool promptAfterUse READ promptAfterUse WRITE setPromptAfterUse NOTIFY promptAfterUseChanged)
+
+    QString removedName() const;
 
     Q_INVOKABLE QString sortMode() const;
     Q_INVOKABLE void setSortMode(const QString &mode);

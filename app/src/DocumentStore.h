@@ -45,6 +45,7 @@ public:
     // until then its encrypted photo files stay on disk.
     bool remove(const std::string &id);
     bool canRestore() const { return !m_removed.empty(); }
+    std::string removedTitle() const { return m_removed.empty() ? std::string() : m_removed[0].title; }
     bool restoreRemoved();
 
     bool setPhoto(const std::string &id, bool front, const std::string &jpeg);

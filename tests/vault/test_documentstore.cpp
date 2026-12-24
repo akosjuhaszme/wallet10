@@ -207,6 +207,7 @@ TEST_CASE("the last deleted document can be restored with its photos until locki
 
     REQUIRE(store.remove(a.id));
     CHECK(store.canRestore());
+    CHECK(store.removedTitle() == "My passport");
     CHECK(store.documents().size() == 1);
     std::string jpeg;
     CHECK_FALSE(store.photo(a.id, true, &jpeg));

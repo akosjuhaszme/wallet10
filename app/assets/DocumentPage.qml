@@ -11,7 +11,7 @@ Page {
     property variant doc: ({})
     signal photoRequested(string id, bool front)
     signal editRequested(string id)
-    signal deleted(string title)
+    signal deleted()
 
     onDocumentIdChanged: reload()
 
@@ -116,9 +116,8 @@ Page {
             onFinished: {
                 if (value != SystemUiResult.ConfirmButtonSelection)
                     return;
-                var title = documentPage.doc.title;
                 if (_docs.remove(documentPage.documentId)) {
-                    documentPage.deleted(title);
+                    documentPage.deleted();
                 } else {
                     toast.body = qsTr("The document could not be deleted.");
                     toast.show();

@@ -60,172 +60,180 @@ NavigationPane {
         }
 
         Container {
-            layout: DockLayout {}
-
-            ListView {
-                id: cardList
+            Container {
+                layout: DockLayout {}
+                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
-                dataModel: ArrayDataModel {
-                    id: cardModel
-                }
-                layout: _cards.viewMode == "grid" ? gridLayout : listLayout
-                attachedObjects: [
-                    StackListLayout { id: listLayout },
-                    GridListLayout {
-                        id: gridLayout
-                        columnCount: _cards.gridColumns
-                        cellAspectRatio: 1.4
-                        horizontalCellSpacing: ui.du(1)
-                        verticalCellSpacing: ui.du(1)
-                    }
-                ]
-                function itemType(data, indexPath) {
-                    return _cards.viewMode == "grid" ? "tile" : "";
-                }
 
-                listItemComponents: [
-                    ListItemComponent {
-                        type: "tile"
-                        Container {
-                            id: tileRoot
-                            layout: DockLayout {}
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Fill
-                            background: Color.create(ListItemData.colorHex)
-                            leftPadding: ui.du(1.5)
-                            rightPadding: ui.du(1.5)
-                            topPadding: ui.du(1.5)
-                            bottomPadding: ui.du(1.5)
-                            ImageView {
-                                visible: ListItemData.photo != ""
-                                imageSource: ListItemData.photo
+                ListView {
+                    id: cardList
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                    dataModel: ArrayDataModel {
+                        id: cardModel
+                    }
+                    layout: _cards.viewMode == "grid" ? gridLayout : listLayout
+                    attachedObjects: [
+                        StackListLayout { id: listLayout },
+                        GridListLayout {
+                            id: gridLayout
+                            columnCount: _cards.gridColumns
+                            cellAspectRatio: 1.4
+                            horizontalCellSpacing: ui.du(1)
+                            verticalCellSpacing: ui.du(1)
+                        }
+                    ]
+                    function itemType(data, indexPath) {
+                        return _cards.viewMode == "grid" ? "tile" : "";
+                    }
+
+                    listItemComponents: [
+                        ListItemComponent {
+                            type: "tile"
+                            Container {
+                                id: tileRoot
+                                layout: DockLayout {}
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 verticalAlignment: VerticalAlignment.Fill
-                                scalingMethod: ScalingMethod.AspectFill
-                                opacity: 0.6
-                            }
-                            Label {
-                                verticalAlignment: VerticalAlignment.Top
-                                text: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
-                                multiline: true
-                                textStyle.base: SystemDefaults.TextStyles.TitleText
-                                textStyle.fontWeight: FontWeight.Bold
-                                textStyle.color: Color.White
-                            }
-                            Label {
-                                verticalAlignment: VerticalAlignment.Bottom
-                                text: ListItemData.issuer
-                                textStyle.base: SystemDefaults.TextStyles.SmallText
-                                textStyle.color: Color.White
-                            }
-                            contextActions: [
-                                ActionSet {
-                                    title: ListItemData.name
-                                    ActionItem {
-                                        title: qsTr("Edit")
-                                        imageSource: "asset:///images/ic_edit.png"
-                                        onTriggered: tileRoot.ListItem.view.editCard(ListItemData.id)
-                                    }
-                                    ActionItem {
-                                        title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
-                                        onTriggered: {
-                                            if (ListItemData.isFavourite) _cards.removeFavourite();
-                                            else _cards.setFavourite(ListItemData.id);
-                                        }
-                                    }
-                                    DeleteActionItem {
-                                        title: qsTr("Delete")
-                                        onTriggered: tileRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name)
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    ListItemComponent {
-                        type: ""
-                        Container {
-                            id: itemRoot
-                            layout: StackLayout {
-                                orientation: LayoutOrientation.LeftToRight
-                            }
-                            Container {
-                                minWidth: ui.du(1.5)
-                                maxWidth: ui.du(1.5)
-                                verticalAlignment: VerticalAlignment.Fill
                                 background: Color.create(ListItemData.colorHex)
-                            }
-                            StandardListItem {
-                                title: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
-                                description: ListItemData.issuer != "" ? ListItemData.issuer : ListItemData.number
-                                layoutProperties: StackLayoutProperties {
-                                    spaceQuota: 1
+                                leftPadding: ui.du(1.5)
+                                rightPadding: ui.du(1.5)
+                                topPadding: ui.du(1.5)
+                                bottomPadding: ui.du(1.5)
+                                ImageView {
+                                    visible: ListItemData.photo != ""
+                                    imageSource: ListItemData.photo
+                                    horizontalAlignment: HorizontalAlignment.Fill
+                                    verticalAlignment: VerticalAlignment.Fill
+                                    scalingMethod: ScalingMethod.AspectFill
+                                    opacity: 0.6
                                 }
+                                Label {
+                                    verticalAlignment: VerticalAlignment.Top
+                                    text: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
+                                    multiline: true
+                                    textStyle.base: SystemDefaults.TextStyles.TitleText
+                                    textStyle.fontWeight: FontWeight.Bold
+                                    textStyle.color: Color.White
+                                }
+                                Label {
+                                    verticalAlignment: VerticalAlignment.Bottom
+                                    text: ListItemData.issuer
+                                    textStyle.base: SystemDefaults.TextStyles.SmallText
+                                    textStyle.color: Color.White
+                                }
+                                contextActions: [
+                                    ActionSet {
+                                        title: ListItemData.name
+                                        ActionItem {
+                                            title: qsTr("Edit")
+                                            imageSource: "asset:///images/ic_edit.png"
+                                            onTriggered: tileRoot.ListItem.view.editCard(ListItemData.id)
+                                        }
+                                        ActionItem {
+                                            title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                            onTriggered: {
+                                                if (ListItemData.isFavourite) _cards.removeFavourite();
+                                                else _cards.setFavourite(ListItemData.id);
+                                            }
+                                        }
+                                        DeleteActionItem {
+                                            title: qsTr("Delete")
+                                            onTriggered: tileRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name)
+                                        }
+                                    }
+                                ]
                             }
-                            contextActions: [
-                                ActionSet {
-                                    title: ListItemData.name
-                                    ActionItem {
-                                        title: qsTr("Edit")
-                                        imageSource: "asset:///images/ic_edit.png"
-                                        onTriggered: {
-                                            itemRoot.ListItem.view.editCard(ListItemData.id);
-                                        }
-                                    }
-                                    ActionItem {
-                                        title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
-                                        onTriggered: {
-                                            if (ListItemData.isFavourite)
-                                                _cards.removeFavourite();
-                                            else
-                                                _cards.setFavourite(ListItemData.id);
-                                        }
-                                    }
-                                    DeleteActionItem {
-                                        title: qsTr("Delete")
-                                        onTriggered: {
-                                            itemRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name);
-                                        }
+                        },
+                        ListItemComponent {
+                            type: ""
+                            Container {
+                                id: itemRoot
+                                layout: StackLayout {
+                                    orientation: LayoutOrientation.LeftToRight
+                                }
+                                Container {
+                                    minWidth: ui.du(1.5)
+                                    maxWidth: ui.du(1.5)
+                                    verticalAlignment: VerticalAlignment.Fill
+                                    background: Color.create(ListItemData.colorHex)
+                                }
+                                StandardListItem {
+                                    title: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
+                                    description: ListItemData.issuer != "" ? ListItemData.issuer : ListItemData.number
+                                    layoutProperties: StackLayoutProperties {
+                                        spaceQuota: 1
                                     }
                                 }
-                            ]
+                                contextActions: [
+                                    ActionSet {
+                                        title: ListItemData.name
+                                        ActionItem {
+                                            title: qsTr("Edit")
+                                            imageSource: "asset:///images/ic_edit.png"
+                                            onTriggered: {
+                                                itemRoot.ListItem.view.editCard(ListItemData.id);
+                                            }
+                                        }
+                                        ActionItem {
+                                            title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                            onTriggered: {
+                                                if (ListItemData.isFavourite)
+                                                    _cards.removeFavourite();
+                                                else
+                                                    _cards.setFavourite(ListItemData.id);
+                                            }
+                                        }
+                                        DeleteActionItem {
+                                            title: qsTr("Delete")
+                                            onTriggered: {
+                                                itemRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name);
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+
+                    onTriggered: {
+                        var data = dataModel.data(indexPath);
+                        if (data) {
+                            _cards.markUsed(data.id);
+                            var page = cardPageDefinition.createObject();
+                            page.navPane = nav;
+                            page.cardId = data.id;
+                            page.openedAt = new Date().getTime();
+                            nav.push(page);
                         }
                     }
-                ]
 
-                onTriggered: {
-                    var data = dataModel.data(indexPath);
-                    if (data) {
-                        _cards.markUsed(data.id);
-                        var page = cardPageDefinition.createObject();
-                        page.navPane = nav;
-                        page.cardId = data.id;
-                        page.openedAt = new Date().getTime();
-                        nav.push(page);
+                    function editCard(id) {
+                        nav.openEditor(id, false);
+                    }
+
+                    function confirmDelete(id, name) {
+                        // Delete at once; the bar under the list offers Undo.
+                        if (!_cards.remove(id))
+                            return;
+                        undoBar.dismissed = false;
                     }
                 }
 
-                function editCard(id) {
-                    nav.openEditor(id, false);
-                }
-
-                function confirmDelete(id, name) {
-                    // Delete at once and offer Undo, like the BB10 system apps.
-                    if (!_cards.remove(id))
-                        return;
-                    undoToast.body = qsTr("\"%1\" deleted").arg(name);
-                    undoToast.show();
+                Label {
+                    id: emptyLabel
+                    text: qsTr("No cards yet. Tap \"Add card\" to add your first one.")
+                    multiline: true
+                    textStyle.textAlign: TextAlign.Center
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                    visible: false
                 }
             }
-
-            Label {
-                id: emptyLabel
-                text: qsTr("No cards yet. Tap \"Add card\" to add your first one.")
-                multiline: true
-                textStyle.textAlign: TextAlign.Center
-                horizontalAlignment: HorizontalAlignment.Center
-                verticalAlignment: VerticalAlignment.Center
-                visible: false
+            UndoBar {
+                id: undoBar
+                name: _cards.removedName
+                onUndo: _cards.undoRemove()
             }
         }
 
@@ -250,6 +258,12 @@ NavigationPane {
                 title: qsTr("Documents")
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: nav.openDocuments()
+            },
+            ActionItem {
+                title: qsTr("Undo delete")
+                enabled: _cards.removedName != ""
+                ActionBar.placement: ActionBarPlacement.InOverflow
+                onTriggered: _cards.undoRemove()
             },
             ActionItem {
                 title: qsTr("Sort")
@@ -349,15 +363,6 @@ NavigationPane {
                     var result = _cards.importFile(selectedFiles[0]);
                     toast.body = result.message;
                     toast.show();
-                }
-            },
-            SystemToast {
-                id: undoToast
-                button.label: qsTr("Undo")
-                button.enabled: true
-                onFinished: {
-                    if (value == SystemUiResult.ButtonSelection)
-                        _cards.undoRemove();
                 }
             }
         ]

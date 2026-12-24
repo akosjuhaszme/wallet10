@@ -70,6 +70,7 @@ OTHER_FILES += \
     $$quote($$BASEDIR/assets/CardPage.qml) \
     $$quote($$BASEDIR/assets/ScanPage.qml) \
     $$quote($$BASEDIR/assets/DocumentsSheet.qml) \
+    $$quote($$BASEDIR/assets/UndoBar.qml) \
     $$quote($$BASEDIR/assets/DocumentPage.qml) \
     $$quote($$BASEDIR/assets/EditDocumentPage.qml) \
     $$quote($$BASEDIR/assets/DocumentCameraPage.qml) \

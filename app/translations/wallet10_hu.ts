@@ -3,6 +3,7 @@
 <TS version="2.1" language="hu_HU" sourcelanguage="en_US">
 <context>
     <name>main</name>
+    <message><source>Undo delete</source><translation>Törlés visszavonása</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
     <message><source>Documents are not included in the backup.</source><translation>Az igazolványok nincsenek benne a mentésben.</translation></message>
     <message>
@@ -646,5 +647,11 @@
     <message><source>Health insurance card</source><translation>TAJ-kártya</translation></message>
     <message><source>Address card</source><translation>Lakcímkártya</translation></message>
     <message><source>Other document</source><translation>Egyéb igazolvány</translation></message>
+</context>
+<context>
+    <name>UndoBar</name>
+    <message><source>"%1" deleted</source><translation>„%1” törölve</translation></message>
+    <message><source>Undo</source><translation>Visszavonás</translation></message>
+    <message><source>Hide</source><translation>Elrejtés</translation></message>
 </context>
 </TS>

@@ -63,10 +63,9 @@ Sheet {
             nav.push(page);
         }
 
-        function documentDeleted(title) {
+        function documentDeleted() {
             nav.pop();
-            undoToast.body = qsTr("\"%1\" deleted").arg(title);
-            undoToast.show();
+            undoBar.dismissed = false;
         }
 
         function closePage() {
@@ -116,112 +115,121 @@ Sheet {
             }
 
             Container {
-                layout: DockLayout {}
-
-                // PIN entry, or choosing a PIN the first time.
-                ScrollView {
-                    visible: !_docs.unlocked
+                Container {
+                    layout: DockLayout {}
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     horizontalAlignment: HorizontalAlignment.Fill
-                    Container {
-                        leftPadding: ui.du(3)
-                        rightPadding: ui.du(3)
-                        topPadding: ui.du(3)
-                        bottomPadding: ui.du(3)
 
-                        Label {
-                            text: _docs.hasVault ? qsTr("Enter your PIN") : qsTr("Choose a PIN")
-                            textStyle.base: SystemDefaults.TextStyles.TitleText
-                        }
-                        Label {
-                            visible: !_docs.hasVault
-                            multiline: true
-                            text: qsTr("Your documents are encrypted with this PIN. Use at least 6 characters; letters are allowed and make it much stronger. A forgotten PIN cannot be recovered.")
-                        }
-                        TextField {
-                            id: pinField
-                            enabled: !_docs.busy
-                            hintText: qsTr("PIN")
-                            inputMode: TextFieldInputMode.Password
-                            input.submitKey: _docs.hasVault ? SubmitKey.Go : SubmitKey.Next
-                            input.onSubmitted: {
-                                if (_docs.hasVault)
-                                    listPage.submitPin();
-                                else
-                                    repeatField.requestFocus();
+                    // PIN entry, or choosing a PIN the first time.
+                    ScrollView {
+                        visible: !_docs.unlocked
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        Container {
+                            leftPadding: ui.du(3)
+                            rightPadding: ui.du(3)
+                            topPadding: ui.du(3)
+                            bottomPadding: ui.du(3)
+
+                            Label {
+                                text: _docs.hasVault ? qsTr("Enter your PIN") : qsTr("Choose a PIN")
+                                textStyle.base: SystemDefaults.TextStyles.TitleText
+                            }
+                            Label {
+                                visible: !_docs.hasVault
+                                multiline: true
+                                text: qsTr("Your documents are encrypted with this PIN. Use at least 6 characters; letters are allowed and make it much stronger. A forgotten PIN cannot be recovered.")
+                            }
+                            TextField {
+                                id: pinField
+                                enabled: !_docs.busy
+                                hintText: qsTr("PIN")
+                                inputMode: TextFieldInputMode.Password
+                                input.submitKey: _docs.hasVault ? SubmitKey.Go : SubmitKey.Next
+                                input.onSubmitted: {
+                                    if (_docs.hasVault)
+                                        listPage.submitPin();
+                                    else
+                                        repeatField.requestFocus();
+                                }
+                            }
+                            TextField {
+                                id: repeatField
+                                visible: !_docs.hasVault
+                                enabled: !_docs.busy
+                                hintText: qsTr("Repeat the PIN")
+                                inputMode: TextFieldInputMode.Password
+                                input.submitKey: SubmitKey.Go
+                                input.onSubmitted: listPage.submitPin()
+                            }
+                            Label {
+                                id: pinMessage
+                                visible: text != ""
+                                multiline: true
+                                textStyle.color: Color.Red
+                            }
+                            Button {
+                                text: _docs.hasVault ? qsTr("Unlock") : qsTr("Set PIN")
+                                enabled: !_docs.busy
+                                horizontalAlignment: HorizontalAlignment.Center
+                                onClicked: listPage.submitPin()
+                            }
+                            ActivityIndicator {
+                                running: _docs.busy
+                                preferredWidth: ui.du(8)
+                                preferredHeight: ui.du(8)
+                                horizontalAlignment: HorizontalAlignment.Center
+                            }
+                            Button {
+                                visible: _docs.hasVault
+                                enabled: !_docs.busy
+                                text: qsTr("Forgot the PIN?")
+                                horizontalAlignment: HorizontalAlignment.Center
+                                onClicked: resetDialog.show()
+                            }
+                            Label {
+                                multiline: true
+                                text: qsTr("These are copies for your own reference. They do not replace the original documents.")
+                                textStyle.base: SystemDefaults.TextStyles.SmallText
                             }
                         }
-                        TextField {
-                            id: repeatField
-                            visible: !_docs.hasVault
-                            enabled: !_docs.busy
-                            hintText: qsTr("Repeat the PIN")
-                            inputMode: TextFieldInputMode.Password
-                            input.submitKey: SubmitKey.Go
-                            input.onSubmitted: listPage.submitPin()
-                        }
-                        Label {
-                            id: pinMessage
-                            visible: text != ""
-                            multiline: true
-                            textStyle.color: Color.Red
-                        }
-                        Button {
-                            text: _docs.hasVault ? qsTr("Unlock") : qsTr("Set PIN")
-                            enabled: !_docs.busy
-                            horizontalAlignment: HorizontalAlignment.Center
-                            onClicked: listPage.submitPin()
-                        }
-                        ActivityIndicator {
-                            running: _docs.busy
-                            preferredWidth: ui.du(8)
-                            preferredHeight: ui.du(8)
-                            horizontalAlignment: HorizontalAlignment.Center
-                        }
-                        Button {
-                            visible: _docs.hasVault
-                            enabled: !_docs.busy
-                            text: qsTr("Forgot the PIN?")
-                            horizontalAlignment: HorizontalAlignment.Center
-                            onClicked: resetDialog.show()
-                        }
-                        Label {
-                            multiline: true
-                            text: qsTr("These are copies for your own reference. They do not replace the original documents.")
-                            textStyle.base: SystemDefaults.TextStyles.SmallText
-                        }
                     }
-                }
 
-                ListView {
-                    id: documentList
-                    visible: _docs.unlocked
-                    dataModel: ArrayDataModel {
-                        id: documentModel
-                    }
-                    listItemComponents: [
-                        ListItemComponent {
-                            type: ""
-                            StandardListItem {
-                                title: ListItemData.title
-                                description: ListItemData.expiryText != "" ? ListItemData.expiryText : ListItemData.typeLabel
-                                status: ListItemData.expiryState == "passed" || ListItemData.expiryState == "soon" ? "!" : ""
-                            }
+                    ListView {
+                        id: documentList
+                        visible: _docs.unlocked
+                        dataModel: ArrayDataModel {
+                            id: documentModel
                         }
-                    ]
-                    onTriggered: {
-                        var data = dataModel.data(indexPath);
-                        if (data)
-                            nav.openDocument(data.id);
+                        listItemComponents: [
+                            ListItemComponent {
+                                type: ""
+                                StandardListItem {
+                                    title: ListItemData.title
+                                    description: ListItemData.expiryText != "" ? ListItemData.expiryText : ListItemData.typeLabel
+                                    status: ListItemData.expiryState == "passed" || ListItemData.expiryState == "soon" ? "!" : ""
+                                }
+                            }
+                        ]
+                        onTriggered: {
+                            var data = dataModel.data(indexPath);
+                            if (data)
+                                nav.openDocument(data.id);
+                        }
+                    }
+                    Label {
+                        id: emptyLabel
+                        visible: false
+                        text: qsTr("No documents yet. Tap \"Add document\" to add your first one.")
+                        multiline: true
+                        textStyle.textAlign: TextAlign.Center
+                        horizontalAlignment: HorizontalAlignment.Center
+                        verticalAlignment: VerticalAlignment.Center
                     }
                 }
-                Label {
-                    id: emptyLabel
-                    visible: false
-                    text: qsTr("No documents yet. Tap \"Add document\" to add your first one.")
-                    multiline: true
-                    textStyle.textAlign: TextAlign.Center
-                    horizontalAlignment: HorizontalAlignment.Center
-                    verticalAlignment: VerticalAlignment.Center
+                UndoBar {
+                    id: undoBar
+                    name: _docs.removedTitle
+                    onUndo: _docs.undoRemove()
                 }
             }
 
@@ -235,7 +243,7 @@ Sheet {
                 },
                 ActionItem {
                     title: qsTr("Undo delete")
-                    enabled: _docs.canUndoRemove
+                    enabled: _docs.removedTitle != ""
                     ActionBar.placement: ActionBarPlacement.InOverflow
                     onTriggered: _docs.undoRemove()
                 },
@@ -271,15 +279,6 @@ Sheet {
         ComponentDefinition {
             id: pinPageDefinition
             source: "asset:///DocumentPinPage.qml"
-        },
-        SystemToast {
-            id: undoToast
-            button.label: qsTr("Undo")
-            button.enabled: true
-            onFinished: {
-                if (value == SystemUiResult.ButtonSelection)
-                    _docs.undoRemove();
-            }
         },
         SystemDialog {
             id: resetDialog
