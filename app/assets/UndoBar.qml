@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: MIT
-// Bar under a list after something was deleted. Stays until Undo or Hide is tapped; Hide only
-// hides the bar, "Undo delete" in the page's menu keeps working.
+// Bar under a list after something was deleted. The page sets `offered` when it deletes;
+// the bar stays until Undo or Hide is tapped. After Hide, "Undo delete" in the page's menu still works.
 import bb.cascades 1.4
 
 Container {
     id: bar
     property string name: ""   // what was deleted; empty when there is nothing to undo
-    property bool dismissed: false
+    property bool offered: false
     signal undo()
 
-    onNameChanged: dismissed = false
-
-    visible: name != "" && !dismissed
+    visible: name != "" && offered
     horizontalAlignment: HorizontalAlignment.Fill
     background: Color.create("#0098f0")
     leftPadding: ui.du(2)
@@ -36,6 +34,6 @@ Container {
         text: qsTr("Hide")
         preferredWidth: ui.du(18)
         verticalAlignment: VerticalAlignment.Center
-        onClicked: bar.dismissed = true
+        onClicked: bar.offered = false
     }
 }

@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 using wallet::Document;
@@ -12,6 +13,7 @@ using wallet::Document;
 namespace {
 
 const size_t NameSize = 32;
+const long UndoSeconds = 24 * 60 * 60;
 
 bool randomName(std::string *name)
 {
@@ -133,15 +135,16 @@ bool DocumentStore::open(const pinvault::DataKey &key)
         return false;
     m_key = key;
     m_documents.swap(documents);
+    loadRemoved();
     removeOrphans();
     return true;
 }
 
 void DocumentStore::lock()
 {
-    discardRemoved();
     m_key.wipe();
     wipeDocuments(&m_documents);
+    wipeDocuments(&m_removed);
 }
 
 bool DocumentStore::destroy()
@@ -150,6 +153,7 @@ bool DocumentStore::destroy()
     // The key goes first: without it the rest is unreadable even if a delete fails.
     ::unlink(path("vault.key").c_str());
     ::unlink(path("index.bin").c_str());
+    ::unlink(path("removed.bin").c_str());
     removeOrphans();
     return !hasVault();
 }
@@ -215,13 +219,22 @@ bool DocumentStore::remove(const std::string &id)
     const int i = indexOf(id);
     if (i < 0)
         return false;
-    const Document old = m_documents[static_cast<size_t>(i)];
+    // The undo copy first: if the app dies in between, loadRemoved() sees that the document is
+    // still in the list and drops the copy.
+    std::vector<Document> removed(1, m_documents[static_cast<size_t>(i)]);
     std::vector<Document> next = m_documents;
     next.erase(next.begin() + i);
-    if (!commit(&next))
+    if (!writeRemoved(removed))
         return false;
-    discardRemoved();
-    m_removed.push_back(old);
+    if (!commit(&next)) {
+        if (m_removed.empty() || !writeRemoved(m_removed))
+            ::unlink(path("removed.bin").c_str());
+        return false;
+    }
+    for (size_t r = 0; r < m_removed.size(); ++r)
+        unlinkPhotos(m_removed[r]);
+    wipeDocuments(&m_removed);
+    m_removed.swap(removed);
     return true;
 }
 
@@ -233,20 +246,46 @@ bool DocumentStore::restoreRemoved()
     next.push_back(m_removed[0]);
     if (!commit(&next))
         return false;
+    ::unlink(path("removed.bin").c_str());
     wipeDocuments(&m_removed); // the photo files belong to the list again
     return true;
 }
 
-// Deletes the photos of the last removed document for good.
-void DocumentStore::discardRemoved()
+bool DocumentStore::writeRemoved(const std::vector<Document> &removed) const
 {
-    for (size_t i = 0; i < m_removed.size(); ++i) {
-        if (!m_removed[i].frontFile.empty())
-            ::unlink(photoPath(m_removed[i].frontFile).c_str());
-        if (!m_removed[i].backFile.empty())
-            ::unlink(photoPath(m_removed[i].backFile).c_str());
-    }
-    wipeDocuments(&m_removed);
+    std::string plain = wallet::writeDocuments(removed);
+    std::string blob;
+    const bool sealed = pinvault::seal(m_key, plain, &blob) == pinvault::Ok;
+    pinvault::wipe(&plain);
+    return sealed && writeFile(path("removed.bin"), blob);
+}
+
+// Reads the undo copy, or deletes it when it is too old, damaged or back in the list.
+// Its photos are then orphans, which open() removes.
+void DocumentStore::loadRemoved()
+{
+    const std::string file = path("removed.bin");
+    struct stat st;
+    if (::stat(file.c_str(), &st) != 0)
+        return;
+    std::string blob, plain;
+    std::vector<Document> removed;
+    if (::time(0) - st.st_mtime <= UndoSeconds && readFile(file, &blob)
+        && pinvault::open(m_key, blob, &plain) == pinvault::Ok
+        && wallet::readDocuments(plain, &removed) && removed.size() == 1 && indexOf(removed[0].id) < 0)
+        m_removed.swap(removed);
+    else
+        ::unlink(file.c_str());
+    pinvault::wipe(&plain);
+    wipeDocuments(&removed);
+}
+
+void DocumentStore::unlinkPhotos(const Document &document) const
+{
+    if (!document.frontFile.empty())
+        ::unlink(photoPath(document.frontFile).c_str());
+    if (!document.backFile.empty())
+        ::unlink(photoPath(document.backFile).c_str());
 }
 
 bool DocumentStore::setPhoto(const std::string &id, bool front, const std::string &jpeg)
@@ -325,6 +364,8 @@ void DocumentStore::removeOrphans() const
         bool orphan = endsWith(name, ".new") || endsWith(name, ".pho");
         for (size_t i = 0; i < m_documents.size() && orphan; ++i)
             orphan = name != m_documents[i].frontFile + ".pho" && name != m_documents[i].backFile + ".pho";
+        for (size_t i = 0; i < m_removed.size() && orphan; ++i)
+            orphan = name != m_removed[i].frontFile + ".pho" && name != m_removed[i].backFile + ".pho";
         if (orphan)
             orphans.push_back(name);
     }

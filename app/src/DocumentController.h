@@ -54,7 +54,7 @@ public:
     // Returns { error: "" or message, id: QString }.
     Q_INVOKABLE QVariantMap save(const QVariantMap &document);
     Q_INVOKABLE bool remove(const QString &id);
-    // Possible until another document is deleted or the documents lock.
+    // Possible for 24 hours, until another document is deleted.
     Q_INVOKABLE bool undoRemove();
 
     // The decrypted picture for ImageView.image; it is never written to disk.

@@ -4,6 +4,7 @@
 // Files in the store's directory (all mode 0600, replaced atomically):
 //   vault.key    the PIN-wrapped data key (PinVault key file)
 //   index.bin    sealed document list (wallet::writeDocuments)
+//   removed.bin  the last deleted document, sealed like index.bin, for Undo (24 hours)
 //   <name>.pho   sealed photo; plaintext = 32-character name + JPEG bytes, so that swapped
 //                files are noticed
 #ifndef DOCUMENTSTORE_H
@@ -31,7 +32,7 @@ public:
     // Loads the list with the unwrapped key. False when it is missing or damaged.
     bool open(const pinvault::DataKey &key);
     bool isOpen() const { return m_key.valid; }
-    // Forgets the key and everything decrypted. A deleted document can no longer be restored.
+    // Forgets the key and everything decrypted.
     void lock();
     // Deletes the key and all documents, also while locked.
     bool destroy();
@@ -41,8 +42,8 @@ public:
     // Adds (empty id; the new id is written back) or updates a document. The photos of a
     // stored document are kept, whatever the argument says about them.
     bool put(wallet::Document *document);
-    // The last removed document can be restored until another one is removed or the store locks;
-    // until then its encrypted photo files stay on disk.
+    // The last removed document can be restored until another one is removed, also after locking.
+    // Its encrypted files are deleted by the first open() more than 24 hours after the removal.
     bool remove(const std::string &id);
     bool canRestore() const { return !m_removed.empty(); }
     std::string removedTitle() const { return m_removed.empty() ? std::string() : m_removed[0].title; }
@@ -61,7 +62,9 @@ private:
     int indexOf(const std::string &id) const;
     // Writes the list; on success it becomes the current one.
     bool commit(std::vector<wallet::Document> *next);
-    void discardRemoved();
+    bool writeRemoved(const std::vector<wallet::Document> &removed) const;
+    void loadRemoved();
+    void unlinkPhotos(const wallet::Document &document) const;
     void removeOrphans() const;
 
     std::string m_directory;

@@ -215,7 +215,7 @@ NavigationPane {
                     function deleteCard(id) {
                         // Delete at once; the bar under the list offers Undo. Nothing may follow remove():
                         // it reloads the list, which destroys the item whose menu called this.
-                        undoBar.dismissed = false;
+                        undoBar.offered = true;
                         _cards.remove(id);
                     }
                 }

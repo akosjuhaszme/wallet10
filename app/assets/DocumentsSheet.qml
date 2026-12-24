@@ -65,7 +65,7 @@ Sheet {
 
         function documentDeleted() {
             nav.pop();
-            undoBar.dismissed = false;
+            undoBar.offered = true;
         }
 
         function closePage() {

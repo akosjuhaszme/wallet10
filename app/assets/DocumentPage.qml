@@ -110,7 +110,7 @@ Page {
         SystemDialog {
             id: deleteDialog
             title: qsTr("Delete document?")
-            body: qsTr("You can undo this until the documents lock or you delete another one. After that the document and its photos are gone for good.")
+            body: qsTr("You can undo this for 24 hours, until you delete another document. After that the document and its photos are gone for good.")
             confirmButton.label: qsTr("Delete")
             cancelButton.label: qsTr("Cancel")
             onFinished: {

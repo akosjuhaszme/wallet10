@@ -10,6 +10,8 @@
 #include <sstream>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <time.h>
+#include <utime.h>
 
 using wallet::Document;
 
@@ -72,6 +74,13 @@ Document passport()
     d.number = "SECRETNUMBER1";
     d.expiry = "2030-01-02";
     return d;
+}
+
+void makeUndoOld(const std::string &directory)
+{
+    struct utimbuf old;
+    old.actime = old.modtime = time(0) - 25 * 60 * 60;
+    REQUIRE(utime((directory + "/removed.bin").c_str(), &old) == 0);
 }
 
 const std::string Jpeg = "\xFF\xD8SECRETPICTURE" + std::string(1000000, 'p');
@@ -182,9 +191,10 @@ TEST_CASE("editing keeps photos; replacing and deleting leaves no files behind")
     REQUIRE(store.removePhoto(d.id, false));
     CHECK(filesIn(dir).size() == 3);
     REQUIRE(store.remove(d.id));
-    store.lock();
-    CHECK(filesIn(dir).size() == 2);
+    makeUndoOld(dir);
     REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    CHECK(filesIn(dir).size() == 2);
+    CHECK_FALSE(store.canRestore());
     CHECK(store.documents().empty());
     CHECK_FALSE(store.setPhoto(d.id, true, "three"));
     Document missing = passport();
@@ -192,7 +202,7 @@ TEST_CASE("editing keeps photos; replacing and deleting leaves no files behind")
     CHECK_FALSE(store.put(&missing));
 }
 
-TEST_CASE("the last deleted document can be restored with its photos until locking or the next delete")
+TEST_CASE("the last deleted document can be restored with its photos until the next delete or 24 hours")
 {
     const std::string dir = freshDirectory();
     DocumentStore store(dir);
@@ -227,17 +237,32 @@ TEST_CASE("the last deleted document can be restored with its photos until locki
 
     REQUIRE(store.remove(a.id));
     REQUIRE(store.remove(b.id));
-    CHECK(filesIn(dir).size() == 3); // key, list, front b
+    CHECK(filesIn(dir).size() == 4); // key, list, undo copy, front b
+    // Undo still works after locking.
+    store.lock();
+    CHECK_FALSE(store.canRestore());
+    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    CHECK(store.canRestore());
     REQUIRE(store.restoreRemoved());
     CHECK(store.find(b.id, &d));
     CHECK_FALSE(store.find(a.id, &d));
+    REQUIRE(store.photo(b.id, true, &jpeg));
+    CHECK(jpeg == "front b");
+    CHECK(filesIn(dir).size() == 3);
+
+    // An undo copy of a document that is in the list (the app died half way) is dropped.
+    REQUIRE(store.remove(b.id));
+    const std::string copy = contents(dir + "/removed.bin");
+    CHECK(copy.find("SECRET") == std::string::npos);
+    REQUIRE(store.restoreRemoved());
+    overwrite(dir + "/removed.bin", copy);
+    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    CHECK_FALSE(store.canRestore());
+    REQUIRE(store.photo(b.id, true, &jpeg));
 
     REQUIRE(store.remove(b.id));
-    store.lock();
-    CHECK_FALSE(store.canRestore());
-    CHECK(filesIn(dir).size() == 2);
-    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
-    CHECK_FALSE(store.restoreRemoved());
+    REQUIRE(store.destroy());
+    CHECK(filesIn(dir).empty());
 }
 
 TEST_CASE("tampering is noticed")

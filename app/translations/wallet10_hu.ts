@@ -536,7 +536,7 @@
     <message><source>Choose a photo</source><translation>Válassz képet</translation></message>
     <message><source>Encrypted copy saved. The original is still in your gallery; delete it there if you do not need it.</source><translation>A titkosított másolat elkészült. Az eredeti kép a galériában maradt, töröld onnan, ha nincs rá szükséged.</translation></message>
     <message><source>Delete document?</source><translation>Törlöd az igazolványt?</translation></message>
-    <message><source>You can undo this until the documents lock or you delete another one. After that the document and its photos are gone for good.</source><translation>Visszavonhatod, amíg az igazolványok nem zárolódnak, vagy nem törölsz egy másikat. Utána az igazolvány és a fotói végleg elvesznek.</translation></message>
+    <message><source>You can undo this for 24 hours, until you delete another document. After that the document and its photos are gone for good.</source><translation>24 óráig visszavonhatod, amíg nem törölsz egy másik igazolványt. Utána az igazolvány és a fotói végleg elvesznek.</translation></message>
     <message><source>The document could not be deleted.</source><translation>Az igazolványt nem sikerült törölni.</translation></message>
     <message><source>Add front photo</source><translation>Előlap hozzáadása</translation></message>
     <message><source>Add back photo</source><translation>Hátlap hozzáadása</translation></message>
