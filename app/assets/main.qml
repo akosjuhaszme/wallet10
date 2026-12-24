@@ -139,7 +139,7 @@ NavigationPane {
                                         }
                                         DeleteActionItem {
                                             title: qsTr("Delete")
-                                            onTriggered: tileRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name)
+                                            onTriggered: tileRoot.ListItem.view.deleteCard(ListItemData.id)
                                         }
                                     }
                                 ]
@@ -187,7 +187,7 @@ NavigationPane {
                                         DeleteActionItem {
                                             title: qsTr("Delete")
                                             onTriggered: {
-                                                itemRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name);
+                                                itemRoot.ListItem.view.deleteCard(ListItemData.id);
                                             }
                                         }
                                     }
@@ -212,11 +212,11 @@ NavigationPane {
                         nav.openEditor(id, false);
                     }
 
-                    function confirmDelete(id, name) {
-                        // Delete at once; the bar under the list offers Undo.
-                        if (!_cards.remove(id))
-                            return;
+                    function deleteCard(id) {
+                        // Delete at once; the bar under the list offers Undo. Nothing may follow remove():
+                        // it reloads the list, which destroys the item whose menu called this.
                         undoBar.dismissed = false;
+                        _cards.remove(id);
                     }
                 }
 
