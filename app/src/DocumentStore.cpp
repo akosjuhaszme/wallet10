@@ -139,6 +139,7 @@ bool DocumentStore::open(const pinvault::DataKey &key)
 
 void DocumentStore::lock()
 {
+    discardRemoved();
     m_key.wipe();
     wipeDocuments(&m_documents);
 }
@@ -219,11 +220,33 @@ bool DocumentStore::remove(const std::string &id)
     next.erase(next.begin() + i);
     if (!commit(&next))
         return false;
-    if (!old.frontFile.empty())
-        ::unlink(photoPath(old.frontFile).c_str());
-    if (!old.backFile.empty())
-        ::unlink(photoPath(old.backFile).c_str());
+    discardRemoved();
+    m_removed.push_back(old);
     return true;
+}
+
+bool DocumentStore::restoreRemoved()
+{
+    if (m_removed.empty())
+        return false;
+    std::vector<Document> next = m_documents;
+    next.push_back(m_removed[0]);
+    if (!commit(&next))
+        return false;
+    wipeDocuments(&m_removed); // the photo files belong to the list again
+    return true;
+}
+
+// Deletes the photos of the last removed document for good.
+void DocumentStore::discardRemoved()
+{
+    for (size_t i = 0; i < m_removed.size(); ++i) {
+        if (!m_removed[i].frontFile.empty())
+            ::unlink(photoPath(m_removed[i].frontFile).c_str());
+        if (!m_removed[i].backFile.empty())
+            ::unlink(photoPath(m_removed[i].backFile).c_str());
+    }
+    wipeDocuments(&m_removed);
 }
 
 bool DocumentStore::setPhoto(const std::string &id, bool front, const std::string &jpeg)

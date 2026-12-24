@@ -31,7 +31,7 @@ public:
     // Loads the list with the unwrapped key. False when it is missing or damaged.
     bool open(const pinvault::DataKey &key);
     bool isOpen() const { return m_key.valid; }
-    // Forgets the key and everything decrypted.
+    // Forgets the key and everything decrypted. A deleted document can no longer be restored.
     void lock();
     // Deletes the key and all documents, also while locked.
     bool destroy();
@@ -41,7 +41,11 @@ public:
     // Adds (empty id; the new id is written back) or updates a document. The photos of a
     // stored document are kept, whatever the argument says about them.
     bool put(wallet::Document *document);
+    // The last removed document can be restored until another one is removed or the store locks;
+    // until then its encrypted photo files stay on disk.
     bool remove(const std::string &id);
+    bool canRestore() const { return !m_removed.empty(); }
+    bool restoreRemoved();
 
     bool setPhoto(const std::string &id, bool front, const std::string &jpeg);
     bool removePhoto(const std::string &id, bool front);
@@ -56,11 +60,13 @@ private:
     int indexOf(const std::string &id) const;
     // Writes the list; on success it becomes the current one.
     bool commit(std::vector<wallet::Document> *next);
+    void discardRemoved();
     void removeOrphans() const;
 
     std::string m_directory;
     pinvault::DataKey m_key;
     std::vector<wallet::Document> m_documents;
+    std::vector<wallet::Document> m_removed; // at most one
 };
 
 #endif // DOCUMENTSTORE_H

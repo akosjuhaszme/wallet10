@@ -16,6 +16,8 @@ picks up the phone, or from files copied off it. AuthBerry needs the same protec
 - **Locking.** The documents lock 5 minutes after leaving the app or the screen turning off (0, 1, 5 or 15 minutes, user's choice).
 - **Photos.** The app's own camera page saves into the app's private folder, encrypts, and removes the plain file. Leftovers are
   removed at start. A picture picked from the gallery stays there unencrypted, and the app says so.
+- **Undo.** The last deleted document can be restored until another one is deleted or the documents lock. Its photos stay
+  encrypted on disk until then; if the app is killed first, the next unlock removes them.
 - **Backup.** Documents are not part of the JSON backup, and the app says so after a backup. An encrypted export can follow.
 - **Forgotten PIN.** No recovery; all documents can be deleted to start again.
 

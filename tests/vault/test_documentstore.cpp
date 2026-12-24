@@ -182,11 +182,61 @@ TEST_CASE("editing keeps photos; replacing and deleting leaves no files behind")
     REQUIRE(store.removePhoto(d.id, false));
     CHECK(filesIn(dir).size() == 3);
     REQUIRE(store.remove(d.id));
+    store.lock();
     CHECK(filesIn(dir).size() == 2);
+    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    CHECK(store.documents().empty());
     CHECK_FALSE(store.setPhoto(d.id, true, "three"));
     Document missing = passport();
     missing.id = "unknown";
     CHECK_FALSE(store.put(&missing));
+}
+
+TEST_CASE("the last deleted document can be restored with its photos until locking or the next delete")
+{
+    const std::string dir = freshDirectory();
+    DocumentStore store(dir);
+    create(&store, "482913");
+    CHECK_FALSE(store.restoreRemoved());
+    Document a = passport(), b = passport();
+    REQUIRE(store.put(&a));
+    REQUIRE(store.put(&b));
+    REQUIRE(store.setPhoto(a.id, true, "front a"));
+    REQUIRE(store.setPhoto(a.id, false, "back a"));
+    REQUIRE(store.setPhoto(b.id, true, "front b"));
+
+    REQUIRE(store.remove(a.id));
+    CHECK(store.canRestore());
+    CHECK(store.documents().size() == 1);
+    std::string jpeg;
+    CHECK_FALSE(store.photo(a.id, true, &jpeg));
+    REQUIRE(store.restoreRemoved());
+    CHECK_FALSE(store.canRestore());
+    CHECK_FALSE(store.restoreRemoved());
+    // Restored for good: it is still there after locking and unlocking.
+    store.lock();
+    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    Document d;
+    REQUIRE(store.find(a.id, &d));
+    CHECK(d.number == "SECRETNUMBER1");
+    REQUIRE(store.photo(a.id, true, &jpeg));
+    CHECK(jpeg == "front a");
+    REQUIRE(store.photo(a.id, false, &jpeg));
+    CHECK(jpeg == "back a");
+
+    REQUIRE(store.remove(a.id));
+    REQUIRE(store.remove(b.id));
+    CHECK(filesIn(dir).size() == 3); // key, list, front b
+    REQUIRE(store.restoreRemoved());
+    CHECK(store.find(b.id, &d));
+    CHECK_FALSE(store.find(a.id, &d));
+
+    REQUIRE(store.remove(b.id));
+    store.lock();
+    CHECK_FALSE(store.canRestore());
+    CHECK(filesIn(dir).size() == 2);
+    REQUIRE(unlock(&store, "482913") == pinvault::Ok);
+    CHECK_FALSE(store.restoreRemoved());
 }
 
 TEST_CASE("tampering is noticed")

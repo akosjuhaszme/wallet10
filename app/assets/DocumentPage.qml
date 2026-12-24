@@ -11,6 +11,7 @@ Page {
     property variant doc: ({})
     signal photoRequested(string id, bool front)
     signal editRequested(string id)
+    signal deleted(string title)
 
     onDocumentIdChanged: reload()
 
@@ -109,14 +110,15 @@ Page {
         SystemDialog {
             id: deleteDialog
             title: qsTr("Delete document?")
-            body: qsTr("The document and its photos are deleted for good. This cannot be undone.")
+            body: qsTr("You can undo this until the documents lock or you delete another one. After that the document and its photos are gone for good.")
             confirmButton.label: qsTr("Delete")
             cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (value != SystemUiResult.ConfirmButtonSelection)
                     return;
+                var title = documentPage.doc.title;
                 if (_docs.remove(documentPage.documentId)) {
-                    documentPage.navPane.pop();
+                    documentPage.deleted(title);
                 } else {
                     toast.body = qsTr("The document could not be deleted.");
                     toast.show();
