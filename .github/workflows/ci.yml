@@ -61,6 +61,12 @@ jobs:
     container: ghcr.io/xiazy/blackberry10-toolchain@sha256:60ce49510a37ed92368cca010bbaabf97b12d209b9fab179e8491b266bb2578f
     steps:
       - uses: actions/checkout@v4
+      - name: TEMP show SDK headers
+        run: |
+          for h in Camera CameraSettings Image Application SystemPrompt SystemUiInputField DateTimePicker TextField TextFieldInputMode; do
+            f=$(find / -name "$h" -o -name "$h.hpp" -o -name "$h.h" 2>/dev/null | grep -E '/bb/(cascades|system)' | head -3)
+            for x in $f; do echo "@@@ $x"; grep -vE '^ *\*|^ */\*' "$x" | grep -vE '^\s*$' || true; done
+          done
       - name: Install Qt Linguist tools
         run: |
           apt-get update -qq
