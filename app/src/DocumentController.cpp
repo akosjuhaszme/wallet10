@@ -446,6 +446,11 @@ bool DocumentController::remove(const QString &id)
     return ok;
 }
 
+QString DocumentController::removedTitle() const
+{
+    return fromStd(m_store.removedTitle());
+}
+
 bool DocumentController::undoRemove()
 {
     const bool ok = m_store.restoreRemoved();

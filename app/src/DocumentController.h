@@ -25,8 +25,8 @@ class DocumentController : public QObject
     Q_PROPERTY(bool unlocked READ unlocked NOTIFY stateChanged)
     // A PIN is being checked or set (takes about a second, on its own thread).
     Q_PROPERTY(bool busy READ busy NOTIFY stateChanged)
-    // The last deleted document can still be brought back.
-    Q_PROPERTY(bool canUndoRemove READ canUndoRemove NOTIFY documentsChanged)
+    // Title of the last deleted document while undoRemove() can bring it back, otherwise "".
+    Q_PROPERTY(QString removedTitle READ removedTitle NOTIFY documentsChanged)
     // Minutes the documents stay open after leaving the app; 0 = lock at once.
     Q_PROPERTY(int lockMinutes READ lockMinutes WRITE setLockMinutes NOTIFY lockMinutesChanged)
 public:
@@ -36,7 +36,7 @@ public:
     bool hasVault() const { return m_store.hasVault(); }
     bool unlocked() const { return m_store.isOpen(); }
     bool busy() const { return m_job != 0; }
-    bool canUndoRemove() const { return m_store.canRestore(); }
+    QString removedTitle() const;
     int lockMinutes() const;
     void setLockMinutes(int minutes);
 
@@ -54,7 +54,7 @@ public:
     // Returns { error: "" or message, id: QString }.
     Q_INVOKABLE QVariantMap save(const QVariantMap &document);
     Q_INVOKABLE bool remove(const QString &id);
-    // Possible until another document is deleted or the documents lock.
+    // Possible for 24 hours, until another document is deleted.
     Q_INVOKABLE bool undoRemove();
 
     // The decrypted picture for ImageView.image; it is never written to disk.

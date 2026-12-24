@@ -3,6 +3,7 @@
 <TS version="2.1" language="hu_HU" sourcelanguage="en_US">
 <context>
     <name>main</name>
+    <message><source>Undo delete</source><translation>Törlés visszavonása</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
     <message><source>Documents are not included in the backup.</source><translation>Az igazolványok nincsenek benne a mentésben.</translation></message>
     <message>
@@ -535,7 +536,7 @@
     <message><source>Choose a photo</source><translation>Válassz képet</translation></message>
     <message><source>Encrypted copy saved. The original is still in your gallery; delete it there if you do not need it.</source><translation>A titkosított másolat elkészült. Az eredeti kép a galériában maradt, töröld onnan, ha nincs rá szükséged.</translation></message>
     <message><source>Delete document?</source><translation>Törlöd az igazolványt?</translation></message>
-    <message><source>You can undo this until the documents lock or you delete another one. After that the document and its photos are gone for good.</source><translation>Visszavonhatod, amíg az igazolványok nem zárolódnak, vagy nem törölsz egy másikat. Utána az igazolvány és a fotói végleg elvesznek.</translation></message>
+    <message><source>You can undo this for 24 hours, until you delete another document. After that the document and its photos are gone for good.</source><translation>24 óráig visszavonhatod, amíg nem törölsz egy másik igazolványt. Utána az igazolvány és a fotói végleg elvesznek.</translation></message>
     <message><source>The document could not be deleted.</source><translation>Az igazolványt nem sikerült törölni.</translation></message>
     <message><source>Add front photo</source><translation>Előlap hozzáadása</translation></message>
     <message><source>Add back photo</source><translation>Hátlap hozzáadása</translation></message>
@@ -573,9 +574,9 @@
     <message><source>Repeat the new PIN</source><translation>Új PIN még egyszer</translation></message>
 </context>
 <context>
-    <name>DocumentsSheet</name>
+    <name>DocumentsPage</name>
+    <message><source>Document saved</source><translation>Igazolvány elmentve</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
-    <message><source>Close</source><translation>Bezárás</translation></message>
     <message><source>Enter your PIN</source><translation>Írd be a PIN-t</translation></message>
     <message><source>Choose a PIN</source><translation>Válassz PIN-t</translation></message>
     <message><source>Your documents are encrypted with this PIN. Use at least 6 characters; letters are allowed and make it much stronger. A forgotten PIN cannot be recovered.</source><translation>Ez a PIN titkosítja az igazolványaidat. Legalább 6 karakter legyen; betű is lehet benne, attól sokkal erősebb. Az elfelejtett PIN-t nem lehet visszaszerezni.</translation></message>
@@ -646,5 +647,11 @@
     <message><source>Health insurance card</source><translation>TAJ-kártya</translation></message>
     <message><source>Address card</source><translation>Lakcímkártya</translation></message>
     <message><source>Other document</source><translation>Egyéb igazolvány</translation></message>
+</context>
+<context>
+    <name>UndoBar</name>
+    <message><source>"%1" deleted</source><translation>„%1” törölve</translation></message>
+    <message><source>Undo</source><translation>Visszavonás</translation></message>
+    <message><source>Hide</source><translation>Elrejtés</translation></message>
 </context>
 </TS>

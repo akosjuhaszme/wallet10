@@ -294,6 +294,11 @@ QString CardController::appVersion() const
     return bb::ApplicationInfo().version();
 }
 
+QString CardController::removedName() const
+{
+    return m_hasRemoved ? fromStd(m_removedCard.name) : QString();
+}
+
 bool CardController::undoRemove()
 {
     if (!m_hasRemoved)
