@@ -13,7 +13,7 @@ picks up the phone, or from files copied off it. AuthBerry needs the same protec
 - **Storage.** `DocumentStore` keeps an encrypted list and one encrypted file per photo in the app's private folder, not in the
   card database. Files are replaced atomically. The data key and the list are in memory only while unlocked.
 - **PIN.** At least 6 characters, letters allowed. After 5 wrong tries there is a wait that doubles from 30 seconds to 15 minutes.
-- **Locking.** The documents lock 1 minute after leaving the app or the screen turning off (0, 1, 5 or 15 minutes, user's choice).
+- **Locking.** The documents lock 5 minutes after leaving the app or the screen turning off (0, 1, 5 or 15 minutes, user's choice).
 - **Photos.** The app's own camera page saves into the app's private folder, encrypts, and removes the plain file. Leftovers are
   removed at start. A picture picked from the gallery stays there unencrypted, and the app says so.
 - **Backup.** Documents are not part of the JSON backup, and the app says so after a backup. An encrypted export can follow.

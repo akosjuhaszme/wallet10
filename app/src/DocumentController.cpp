@@ -129,7 +129,7 @@ DocumentController::~DocumentController()
 
 int DocumentController::lockMinutes() const
 {
-    const int minutes = QSettings().value("documents/lockMinutes", 1).toInt();
+    const int minutes = QSettings().value("documents/lockMinutes", 5).toInt();
     return qBound(0, minutes, 60);
 }
 
