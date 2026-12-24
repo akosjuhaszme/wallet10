@@ -25,12 +25,13 @@ Working now:
 - Sort by name, issuer or most used
 - Back up all cards to a JSON file in Documents and restore it; import a [Catima](https://catima.app/) CSV export
 - Hungarian UI when the phone language is Hungarian
+- Points balance and history per card, with an optional prompt after each use
+- Photos of the physical card (front and back), shown as the tile picture in grid view
+- List or grid view (2-4 columns), a quick-barcode action for a favourite card, and an Active Frame
 
 Planned:
 
-- Points balance and transaction history, optional prompt after each use
-- Custom colours, logos and photos of the physical card
-- Grid view, quick-barcode action and Active Frame
+- Custom logos on cards
 - Optional preset programs per region (community maintained)
 - Copies of ID documents (ID card, driving licence, passport, insurance card): photos and key fields, encrypted and behind an app lock
 
