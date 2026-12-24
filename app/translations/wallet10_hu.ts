@@ -406,6 +406,18 @@
             <numerusform>%n kártya importálva</numerusform>
         </translation>
     </message>
+    <message>
+        <source>photos restored: %1</source>
+        <translation>visszaállított fotók: %1</translation>
+    </message>
+    <message>
+        <source>Card photos saved: %1 (keep the &quot;-photos&quot; folder next to the file).</source>
+        <translation>Mentett kártyafotók: %1 (a „-photos” mappa maradjon a fájl mellett).</translation>
+    </message>
+    <message>
+        <source>Photos that could not be saved: %1</source>
+        <translation>Nem menthető fotók: %1</translation>
+    </message>
     <message numerus="yes">
         <source>%n already present</source>
         <translation>

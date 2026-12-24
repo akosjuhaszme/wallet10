@@ -9,6 +9,7 @@
 #include "wallet/Clock.h"
 #include "wallet/PointsTransaction.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -59,12 +60,32 @@ int64_t toId(const QVariant &value)
     return ok ? static_cast<int64_t>(id) : 0;
 }
 
+QString photoFile(const QString &owner, const char *side)
+{
+    return QDir::homePath() + "/photos/" + owner + "-" + side + ".jpg";
+}
+
+const char *const kPhotoSides[2] = { "front", "back" };
+
+// Moves both photos of a card, replacing what is there. The last deleted card's
+// photos wait as "removed-front/back.jpg" for Undo.
+void movePhotos(const QString &from, const QString &to)
+{
+    for (int s = 0; s < 2; ++s) {
+        QFile::remove(photoFile(to, kPhotoSides[s]));
+        QFile::rename(photoFile(from, kPhotoSides[s]), photoFile(to, kPhotoSides[s]));
+    }
+}
+
 } // namespace
 
 CardController::CardController(wallet::CardRepository *repository, const wallet::Clock &clock,
                                QObject *parent)
     : QObject(parent), m_repository(repository), m_clock(clock), m_hasRemoved(false), m_removedWasFavourite(false)
 {
+    // Undo does not survive a restart, so the last deleted card's photos can go.
+    for (int s = 0; s < 2; ++s)
+        QFile::remove(photoFile("removed", kPhotoSides[s]));
 }
 
 QString CardController::sortMode() const
@@ -242,6 +263,7 @@ bool CardController::remove(const QVariant &id)
         found ? m_repository->pointsHistory(cardId) : std::vector<wallet::PointsTransaction>();
     const bool ok = m_repository->remove(cardId);
     if (ok) {
+        movePhotos(QString::number(static_cast<qlonglong>(cardId)), "removed");
         m_hasRemoved = found;
         m_removedCard = card;
         m_removedHistory = history;
@@ -281,6 +303,7 @@ bool CardController::undoRemove()
     const int64_t newId = m_repository->add(card);
     if (newId == 0)
         return false;
+    movePhotos("removed", QString::number(static_cast<qlonglong>(newId)));
     if (!m_removedHistory.empty())
         m_repository->restorePointsHistory(newId, m_removedHistory);
     if (m_removedWasFavourite)
@@ -310,7 +333,13 @@ QString CardController::photoPath(const QVariant &id, const QString &side) const
 
 bool CardController::setPhoto(const QVariant &id, const QString &side, const QString &sourcePath)
 {
-    const int64_t cardId = toId(id);
+    if (!storePhoto(toId(id), side, sourcePath)) return false;
+    Q_EMIT cardsChanged();
+    return true;
+}
+
+bool CardController::storePhoto(int64_t cardId, const QString &side, const QString &sourcePath)
+{
     if (cardId == 0 || (side != "front" && side != "back")) return false;
     QString local = sourcePath;
     if (local.startsWith("file://")) local = local.mid(7);
@@ -320,9 +349,7 @@ bool CardController::setPhoto(const QVariant &id, const QString &side, const QSt
         img = img.scaled(1440, 1440, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     QDir().mkpath(QDir::homePath() + "/photos");
     const QString target = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(qlonglong(cardId)).arg(side);
-    if (!img.save(target, "JPG", 85)) return false;
-    Q_EMIT cardsChanged();
-    return true;
+    return img.save(target, "JPG", 85);
 }
 
 void CardController::removePhoto(const QVariant &id, const QString &side)
@@ -388,6 +415,56 @@ QVariantList CardController::pointsHistory(const QVariant &id) const
     return result;
 }
 
+// "Documents/Wallet10-backup-….json" -> "Documents/Wallet10-backup-…-photos"
+static QString backupPhotoDir(const QString &jsonPath)
+{
+    return jsonPath.left(jsonPath.length() - 5) + "-photos";
+}
+
+// Photos are matched to cards by number and barcode type, the same way the import
+// recognises a card it already has. Hashed, so the card number is not in the file name.
+static QString backupPhotoName(const wallet::Card &card, const char *side)
+{
+    const std::string key = wallet::barcodeFormatToString(card.format) + "|" + card.number;
+    const QByteArray hash = QCryptographicHash::hash(QByteArray(key.data(), static_cast<int>(key.size())),
+                                                     QCryptographicHash::Sha1).toHex().left(16);
+    return QString::fromLatin1(hash) + "-" + side + ".jpg";
+}
+
+int CardController::exportPhotos(const std::vector<wallet::Card> &cards, const QString &dir, int *failed) const
+{
+    int saved = 0;
+    for (size_t i = 0; i < cards.size(); ++i) {
+        for (int s = 0; s < 2; ++s) {
+            const QString source = photoPath(QVariant(static_cast<qlonglong>(cards[i].id)), kPhotoSides[s]);
+            if (source.isEmpty())
+                continue;
+            QDir().mkpath(dir);
+            const QString target = dir + "/" + backupPhotoName(cards[i], kPhotoSides[s]);
+            QFile::remove(target); // a second backup in the same minute replaces the first
+            if (QFile::copy(source, target))
+                ++saved;
+            else
+                ++*failed;
+        }
+    }
+    return saved;
+}
+
+// Only fills in missing photos; a photo the card already has is kept.
+int CardController::importPhotos(int64_t cardId, const wallet::Card &card, const QString &dir)
+{
+    int restored = 0;
+    for (int s = 0; s < 2; ++s) {
+        const QVariant id(static_cast<qlonglong>(cardId));
+        const QString source = dir + "/" + backupPhotoName(card, kPhotoSides[s]);
+        if (QFile::exists(source) && photoPath(id, kPhotoSides[s]).isEmpty()
+            && storePhoto(cardId, kPhotoSides[s], source))
+            ++restored;
+    }
+    return restored;
+}
+
 QVariantMap CardController::exportBackup()
 {
     QVariantMap result;
@@ -422,9 +499,17 @@ QVariantMap CardController::exportBackup()
         return result;
     }
 
+    int photosFailed = 0;
+    const int photos = exportPhotos(all, backupPhotoDir(path), &photosFailed);
+
     result["ok"] = true;
     result["path"] = path;
-    result["message"] = tr("%n card(s) saved to Documents/%1", "", static_cast<int>(all.size())).arg(name);
+    QString message = tr("%n card(s) saved to Documents/%1", "", static_cast<int>(all.size())).arg(name);
+    if (photos > 0)
+        message += ". " + tr("Card photos saved: %1 (keep the \"-photos\" folder next to the file).").arg(photos);
+    if (photosFailed > 0)
+        message += " " + tr("Photos that could not be saved: %1").arg(photosFailed);
+    result["message"] = message;
     return result;
 }
 
@@ -448,6 +533,7 @@ QVariantMap CardController::importFile(const QString &path)
     std::vector<wallet::Card> incoming;
     std::vector<std::vector<wallet::PointsTransaction> > histories;
     size_t warnings = 0;
+    QString photoDir;
     if (localPath.endsWith(".csv", Qt::CaseInsensitive)) {
         const wallet::CatimaImportResult imported = wallet::importCatimaCsv(content);
         incoming = imported.cards;
@@ -461,6 +547,8 @@ QVariantMap CardController::importFile(const QString &path)
         incoming = backup.cards;
         histories = backup.pointsHistories;
         warnings = backup.warnings.size();
+        if (localPath.endsWith(".json", Qt::CaseInsensitive))
+            photoDir = backupPhotoDir(localPath);
     }
 
     const std::vector<wallet::Card> existing = m_repository->list(wallet::SortByName);
@@ -468,13 +556,17 @@ QVariantMap CardController::importFile(const QString &path)
     int skipped = 0;
     int invalid = 0;
     int historyFailed = 0;
+    int photos = 0;
     for (size_t i = 0; i < incoming.size(); ++i) {
         wallet::Card card = incoming[i];
         card.id = 0;
-        bool duplicate = false;
-        for (size_t j = 0; j < existing.size() && !duplicate; ++j)
-            duplicate = existing[j].number == card.number && existing[j].format == card.format;
-        if (duplicate) {
+        int64_t existingId = 0;
+        for (size_t j = 0; j < existing.size() && existingId == 0; ++j)
+            if (existing[j].number == card.number && existing[j].format == card.format)
+                existingId = existing[j].id;
+        if (existingId != 0) {
+            if (!photoDir.isEmpty())
+                photos += importPhotos(existingId, card, photoDir);
             ++skipped;
             continue;
         }
@@ -488,11 +580,13 @@ QVariantMap CardController::importFile(const QString &path)
             continue;
         }
         ++added;
+        if (!photoDir.isEmpty())
+            photos += importPhotos(newId, card, photoDir);
         if (i < histories.size() && !histories[i].empty()
             && !m_repository->restorePointsHistory(newId, histories[i]))
             ++historyFailed;
     }
-    if (added > 0)
+    if (added > 0 || photos > 0)
         Q_EMIT cardsChanged();
 
     QString message = tr("%n card(s) imported", "", added);
@@ -502,6 +596,8 @@ QVariantMap CardController::importFile(const QString &path)
         message += ", " + tr("%n could not be imported", "", invalid);
     if (historyFailed > 0)
         message += ", " + tr("points history missing for %n card(s)", "", historyFailed);
+    if (photos > 0)
+        message += ", " + tr("photos restored: %1").arg(photos);
     if (warnings > 0)
         message += ", " + tr("%n warning(s)", "", static_cast<int>(warnings));
     result["ok"] = true;
