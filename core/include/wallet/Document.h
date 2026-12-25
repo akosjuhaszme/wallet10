@@ -38,6 +38,11 @@ enum ExpiryState { ExpiryNone, ExpiryOk, ExpirySoon, ExpiryPassed };
 // "Soon" is 60 days or less. The document is still valid on its expiry date.
 ExpiryState expiryState(const Document &document, const std::string &today);
 
+// An iCalendar file with one all-day event. `day` and `nextDay` are valid dates; `now` is
+// "YYYYMMDDTHHMMSSZ". The text is escaped and its lines are folded as RFC 5545 asks.
+std::string calendarEvent(const std::string &uid, const std::string &now, const std::string &day,
+                          const std::string &nextDay, const std::string &text);
+
 // EXIF orientation (1-8) of a JPEG file; 1 when absent or unreadable.
 int jpegOrientation(const unsigned char *data, size_t size);
 

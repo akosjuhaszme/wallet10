@@ -8,12 +8,16 @@
 #include <QFile>
 #include <QMap>
 #include <QSettings>
+#include <QUrl>
 #include <QThread>
 #include <QtGui/QImage>
 #include <QtGui/QTransform>
 
 #include <bb/cascades/Application>
 #include <bb/cascades/Image>
+#include <bb/system/InvokeManager>
+#include <bb/system/InvokeRequest>
+#include <bb/system/InvokeTargetReply>
 
 namespace {
 
@@ -35,6 +39,12 @@ std::string toStd(const QString &s)
 std::string trimmed(const QVariant &value)
 {
     return toStd(value.toString().trimmed());
+}
+
+// The event for the Calendar, in the app's private folder; removed when the app is back or starts.
+QString reminderPath()
+{
+    return QDir::homePath() + "/reminder.ics";
 }
 
 std::string today()
@@ -105,10 +115,11 @@ protected:
 };
 
 DocumentController::DocumentController(QObject *parent)
-    : QObject(parent), m_store(toStd(QDir::homePath() + "/documents")), m_job(0),
+    : QObject(parent), m_store(toStd(QDir::homePath() + "/documents")), m_job(0), m_invoke(new bb::system::InvokeManager(this)),
       m_covered(false), m_asleep(false), m_awaySince(0)
 {
     clearCaptures();
+    QFile::remove(reminderPath());
     m_awayTimer.setSingleShot(true);
     connect(&m_awayTimer, SIGNAL(timeout()), this, SLOT(onAwayTimeout()));
     QObject *app = bb::cascades::Application::instance();
@@ -316,6 +327,7 @@ void DocumentController::onUncovered()
 {
     m_covered = false;
     m_asleep = false;
+    QFile::remove(reminderPath());
     presenceChanged();
 }
 
@@ -540,6 +552,57 @@ void DocumentController::clearCaptures() const
     const QStringList names = folder.entryList(QDir::Files);
     for (int i = 0; i < names.size(); ++i)
         folder.remove(names.at(i));
+}
+
+// --- Calendar --------------------------------------------------------------------------------
+
+QString DocumentController::reminderDay(const QString &id) const
+{
+    const QDate expiry = QDate::fromString(document(id).value("expiry").toString(), "yyyy-MM-dd");
+    const QDate now = QDate::currentDate();
+    if (!expiry.isValid() || expiry < now)
+        return QString();
+    const QDate early = expiry.addDays(-30);
+    return (early > now ? early : expiry).toString("yyyy-MM-dd");
+}
+
+QString DocumentController::remindInCalendar(const QString &id)
+{
+    const QString day = reminderDay(id);
+    if (day.isEmpty())
+        return tr("There is no expiry date to remind you of.");
+    const QVariantMap map = document(id);
+    const QString nextDay = QDate::fromString(day, "yyyy-MM-dd").addDays(1).toString("yyyy-MM-dd");
+    const QString text = tr("%1 expires on %2").arg(map.value("title").toString(), map.value("expiry").toString());
+    const QString now = QDateTime::currentDateTime().toUTC().toString("yyyyMMdd'T'hhmmss'Z'");
+    const std::string ics = wallet::calendarEvent(toStd(id + "-" + day + "@wallet10"), toStd(now), toStd(day), toStd(nextDay), toStd(text));
+    QFile file(reminderPath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+        || file.write(ics.data(), static_cast<qint64>(ics.size())) != static_cast<qint64>(ics.size()))
+        return tr("The Calendar could not be opened.");
+    file.close();
+    bb::system::InvokeRequest request;
+    request.setAction("bb.action.OPEN");
+    request.setMimeType("text/calendar");
+    request.setUri(QUrl::fromLocalFile(reminderPath()));
+    bb::system::InvokeTargetReply *reply = m_invoke->invoke(request);
+    if (!reply)
+        return tr("The Calendar could not be opened.");
+    reply->setParent(this);
+    connect(reply, SIGNAL(finished()), this, SLOT(onCalendarAnswered()));
+    return QString();
+}
+
+void DocumentController::onCalendarAnswered()
+{
+    bb::system::InvokeTargetReply *reply = qobject_cast<bb::system::InvokeTargetReply *>(sender());
+    if (!reply)
+        return;
+    if (reply->error() != bb::system::InvokeReplyError::None) {
+        QFile::remove(reminderPath());
+        Q_EMIT calendarFailed(tr("The Calendar could not be opened.") + QString(" (%1)").arg(static_cast<int>(reply->error())));
+    }
+    reply->deleteLater();
 }
 
 // --- Types -----------------------------------------------------------------------------------

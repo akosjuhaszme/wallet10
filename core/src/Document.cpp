@@ -195,6 +195,35 @@ ExpiryState expiryState(const Document &document, const std::string &today)
     return left <= SoonDays ? ExpirySoon : ExpiryOk;
 }
 
+std::string calendarEvent(const std::string &uid, const std::string &now, const std::string &day,
+                          const std::string &nextDay, const std::string &text)
+{
+    std::string line = "SUMMARY:";
+    size_t used = line.size();
+    for (size_t i = 0; i < text.size();) {
+        std::string piece(1, text[i++]);
+        const unsigned char first = static_cast<unsigned char>(piece[0]);
+        if (first < 0x20)
+            piece = first == '\n' ? "\\n" : " ";
+        else if (first == '\\' || first == ';' || first == ',')
+            piece.insert(piece.begin(), '\\');
+        while (i < text.size() && (static_cast<unsigned char>(text[i]) & 0xC0) == 0x80)
+            piece += text[i++]; // never fold inside a UTF-8 character
+        if (used + piece.size() > 75) {
+            line += "\r\n ";
+            used = 1;
+        }
+        line += piece;
+        used += piece.size();
+    }
+    std::string start = day, end = nextDay;
+    start.erase(7, 1).erase(4, 1);
+    end.erase(7, 1).erase(4, 1);
+    return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Wallet10//EN\r\nBEGIN:VEVENT\r\nUID:" + uid
+        + "\r\nDTSTAMP:" + now + "\r\nDTSTART;VALUE=DATE:" + start + "\r\nDTEND;VALUE=DATE:" + end + "\r\n" + line
+        + "\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+}
+
 int jpegOrientation(const unsigned char *data, size_t size)
 {
     if (data == 0 || size < 4 || data[0] != 0xFF || data[1] != 0xD8)
