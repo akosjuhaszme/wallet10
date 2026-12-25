@@ -43,13 +43,23 @@ Page {
         sourceDialog.show();
     }
 
+    function tell(text) {
+        toast.body = text;
+        toast.show();
+    }
+
     onCreationCompleted: {
         _docs.documentsChanged.connect(documentPage.reload);
+        _docs.calendarFailed.connect(documentPage.tell);
     }
 
     titleBar: TitleBar {
         title: doc.title ? doc.title : ""
     }
+
+    shortcuts: [
+        Shortcut { key: "e"; onTriggered: documentPage.editRequested(documentPage.documentId) }
+    ]
 
     actions: [
         ActionItem {
@@ -67,6 +77,15 @@ Page {
             title: qsTr("Change back photo")
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: documentPage.changePhoto(false)
+        },
+        ActionItem {
+            title: qsTr("Remind me in Calendar")
+            ActionBar.placement: ActionBarPlacement.InOverflow
+            enabled: documentPage.doc.expiryState == "ok" || documentPage.doc.expiryState == "soon"
+            onTriggered: {
+                calendarDialog.body = qsTr("The phone's Calendar opens with an event on %1. It holds only this document's title and expiry date, but the Calendar is not encrypted and may sync to your accounts.").arg(_docs.reminderDay(documentPage.documentId));
+                calendarDialog.show();
+            }
         },
         DeleteActionItem {
             title: qsTr("Delete")
@@ -105,6 +124,19 @@ Page {
                 toast.body = error != "" ? error
                     : qsTr("Encrypted copy saved. The original is still in your gallery; delete it there if you do not need it.");
                 toast.show();
+            }
+        },
+        SystemDialog {
+            id: calendarDialog
+            title: qsTr("Remind me in Calendar")
+            confirmButton.label: qsTr("Continue")
+            cancelButton.label: qsTr("Cancel")
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection)
+                    return;
+                var error = _docs.remindInCalendar(documentPage.documentId);
+                if (error != "")
+                    documentPage.tell(error);
             }
         },
         SystemDialog {

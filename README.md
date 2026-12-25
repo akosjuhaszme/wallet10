@@ -30,12 +30,14 @@ Working now:
 - List or grid view (2-4 columns), a quick-barcode action for a favourite card, and an Active Frame
 - ID documents (ID card, passport, driving licence, student card, ...): front and back photos, number and expiry date, encrypted with a PIN
   ([how it works and its limits](docs/adr/0003-encrypted-documents.md)). They are not part of the JSON backup and do not replace the originals
+- *Remind me in Calendar* on a document puts its title and expiry date into the phone's Calendar, 30 days ahead; you save the event yourself
+- Keys: Q quick barcode, C add, D documents, T top, B bottom; E edits a document, L locks the documents
 
 Planned:
 
 - Custom logos on cards
 - Optional preset programs per region (community maintained)
-- Encrypted export of the ID documents, expiry reminders
+- Encrypted export of the ID documents
 
 Magnetic-stripe-only cards cannot be supported – there is no way to emulate a stripe from a phone.
 

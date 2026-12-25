@@ -526,6 +526,9 @@
 </context>
 <context>
     <name>DocumentPage</name>
+    <message><source>Remind me in Calendar</source><translation>Emlékeztető a Naptárba</translation></message>
+    <message><source>Continue</source><translation>Tovább</translation></message>
+    <message><source>The phone's Calendar opens with an event on %1. It holds only this document's title and expiry date, but the Calendar is not encrypted and may sync to your accounts.</source><translation>Megnyílik a telefon Naptára egy %1 napi eseménnyel. Csak az igazolvány neve és lejárata kerül bele, de a Naptár nincs titkosítva, és szinkronizálódhat a fiókjaiddal.</translation></message>
     <message><source>Edit</source><translation>Szerkesztés</translation></message>
     <message><source>Change front photo</source><translation>Előlap fotójának cseréje</translation></message>
     <message><source>Change back photo</source><translation>Hátlap fotójának cseréje</translation></message>
@@ -625,6 +628,9 @@
 </context>
 <context>
     <name>DocumentController</name>
+    <message><source>There is no expiry date to remind you of.</source><translation>Nincs lejárati dátum, amelyre emlékeztetni lehetne.</translation></message>
+    <message><source>%1 expires on %2</source><translation>%1 lejár: %2</translation></message>
+    <message><source>The Calendar could not be opened.</source><translation>A Naptárat nem sikerült megnyitni.</translation></message>
     <message><source>Use at least %1 characters. Letters make it much stronger.</source><translation>Legalább %1 karakter legyen. Betűkkel sokkal erősebb.</translation></message>
     <message><source>The two PINs are not the same.</source><translation>A két PIN nem egyezik.</translation></message>
     <message><source>Please wait.</source><translation>Kérlek, várj.</translation></message>

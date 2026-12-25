@@ -121,6 +121,28 @@ TEST_CASE("expiry state")
     CHECK(expiryState(d, "2026-12-24") == ExpiryOk);
 }
 
+TEST_CASE("calendar event")
+{
+    const std::string ics = calendarEvent("x@wallet10", "20261225T080000Z", "2030-12-31", "2031-01-01", "A, b;\nc\\");
+    CHECK(ics.find("\r\nDTSTART;VALUE=DATE:20301231\r\nDTEND;VALUE=DATE:20310101\r\n") != std::string::npos);
+    CHECK(ics.find("\r\nSUMMARY:A\\, b\\;\\nc\\\\\r\n") != std::string::npos);
+
+    std::string text, unfolded;
+    for (int i = 0; i < 60; ++i)
+        text += "\xC3\xA9x";
+    const std::string folded = calendarEvent("x", "20261225T080000Z", "2030-12-31", "2031-01-01", text);
+    size_t start = 0;
+    while (start < folded.size()) {
+        const size_t end = folded.find("\r\n", start);
+        REQUIRE(end != std::string::npos);
+        CHECK(end - start <= 75);
+        CHECK((static_cast<unsigned char>(folded[start + (folded[start] == ' ' ? 1 : 0)]) & 0xC0) != 0x80);
+        unfolded += folded[start] == ' ' ? folded.substr(start + 1, end - start - 1) : "\n" + folded.substr(start, end - start);
+        start = end + 2;
+    }
+    CHECK(unfolded.find("\nSUMMARY:" + text + "\n") != std::string::npos);
+}
+
 TEST_CASE("EXIF orientation")
 {
     CHECK(orientation(jpegWithOrientation(true, 6)) == 6);

@@ -241,6 +241,16 @@ NavigationPane {
             }
         }
 
+        // The letters of the phone's own apps. They do not fire while a text field has focus.
+        shortcuts: [
+            Shortcut { key: "t"; onTriggered: cardList.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.Smooth) },
+            Shortcut { key: "b"; onTriggered: cardList.scrollToPosition(ScrollPosition.End, ScrollAnimation.Smooth) },
+            // C: add a card, D: documents, Q: the quick barcode.
+            Shortcut { key: "c"; onTriggered: nav.openEditor(0, false) },
+            Shortcut { key: "d"; onTriggered: nav.openDocuments() },
+            Shortcut { key: "q"; onTriggered: if (nav.hasFavouriteCard) nav.openCard(_cards.favouriteCardId()) }
+        ]
+
         actions: [
             ActionItem {
                 title: qsTr("Add card")

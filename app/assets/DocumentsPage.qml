@@ -230,6 +230,11 @@ Page {
         }
     }
 
+    shortcuts: [
+        Shortcut { key: "c"; onTriggered: if (_docs.unlocked) listPage.openEditor("") },
+        Shortcut { key: "l"; onTriggered: if (_docs.unlocked) _docs.lock() }
+    ]
+
     actions: [
         ActionItem {
             title: qsTr("Add document")
