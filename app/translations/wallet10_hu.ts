@@ -3,6 +3,9 @@
 <TS version="2.1" language="hu_HU" sourcelanguage="en_US">
 <context>
     <name>main</name>
+    <message><source>There is no deleted card to bring back.</source><translation>Nincs visszahozható törölt kártya.</translation></message>
+    <message><source>"%1" restored</source><translation>„%1” visszaállítva</translation></message>
+    <message><source>The card could not be restored.</source><translation>A kártyát nem sikerült visszaállítani.</translation></message>
     <message><source>Undo delete</source><translation>Törlés visszavonása</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
     <message><source>Documents are not included in the backup.</source><translation>Az igazolványok nincsenek benne a mentésben.</translation></message>
@@ -575,6 +578,10 @@
 </context>
 <context>
     <name>DocumentsPage</name>
+    <message><source>Unlock the documents first.</source><translation>Előbb oldd fel az igazolványokat.</translation></message>
+    <message><source>There is no deleted document to bring back.</source><translation>Nincs visszahozható törölt igazolvány.</translation></message>
+    <message><source>"%1" restored</source><translation>„%1” visszaállítva</translation></message>
+    <message><source>The document could not be restored.</source><translation>Az igazolványt nem sikerült visszaállítani.</translation></message>
     <message><source>Document saved</source><translation>Igazolvány elmentve</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
     <message><source>Enter your PIN</source><translation>Írd be a PIN-t</translation></message>

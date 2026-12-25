@@ -58,6 +58,19 @@ Page {
         navPane.pop();
     }
 
+    function undoDelete() {
+        var title = _docs.removedTitle;
+        if (!_docs.unlocked)
+            undoToast.body = qsTr("Unlock the documents first.");
+        else if (title == "")
+            undoToast.body = qsTr("There is no deleted document to bring back.");
+        else if (_docs.undoRemove())
+            undoToast.body = qsTr("\"%1\" restored").arg(title);
+        else
+            undoToast.body = qsTr("The document could not be restored.");
+        undoToast.show();
+    }
+
     function closePage() {
         navPane.pop();
     }
@@ -213,7 +226,7 @@ Page {
         UndoBar {
             id: undoBar
             name: _docs.removedTitle
-            onUndo: _docs.undoRemove()
+            onUndo: listPage.undoDelete()
         }
     }
 
@@ -226,10 +239,10 @@ Page {
             onTriggered: listPage.openEditor("")
         },
         ActionItem {
+            // Always enabled: on the phone the menu kept showing it grey after a delete.
             title: qsTr("Undo delete")
-            enabled: _docs.removedTitle != ""
             ActionBar.placement: ActionBarPlacement.InOverflow
-            onTriggered: _docs.undoRemove()
+            onTriggered: listPage.undoDelete()
         },
         ActionItem {
             title: qsTr("Lock now")
@@ -249,6 +262,9 @@ Page {
         SystemToast {
             id: savedToast
             body: qsTr("Document saved")
+        },
+        SystemToast {
+            id: undoToast
         },
         ComponentDefinition {
             id: documentPageDefinition
