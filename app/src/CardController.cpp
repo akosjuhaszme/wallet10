@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "CardController.h"
+#include "PhotoImage.h"
 
 #include "wallet/Backup.h"
 #include "wallet/BarcodeFormat.h"
@@ -232,7 +233,8 @@ QString CardController::save(const QVariantMap &map)
         stored.format = card.format;
         stored.colorArgb = card.colorArgb;
         stored.notes = card.notes;
-        stored.website = card.website;
+        if (map.contains("website"))
+            stored.website = card.website;
         if (map.contains("points"))
             stored.points = card.points;
         card = stored;
@@ -311,7 +313,8 @@ bool CardController::undoRemove()
     movePhotos("removed", QString::number(static_cast<qlonglong>(newId)));
     if (!m_removedHistory.empty())
         m_repository->restorePointsHistory(newId, m_removedHistory);
-    if (m_removedWasFavourite)
+    // Unless another card was made the favourite since.
+    if (m_removedWasFavourite && favouriteCardId() == 0)
         QSettings().setValue("cards/favourite", static_cast<qlonglong>(newId));
     m_hasRemoved = false;
     m_removedHistory.clear();
@@ -348,10 +351,10 @@ bool CardController::storePhoto(int64_t cardId, const QString &side, const QStri
     if (cardId == 0 || (side != "front" && side != "back")) return false;
     QString local = sourcePath;
     if (local.startsWith("file://")) local = local.mid(7);
-    QImage img(local);
+    QFile file(local);
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const QImage img = readPhoto(file.readAll(), 1440);
     if (img.isNull()) return false;
-    if (img.width() > 1440 || img.height() > 1440)
-        img = img.scaled(1440, 1440, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     QDir().mkpath(QDir::homePath() + "/photos");
     const QString target = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(qlonglong(cardId)).arg(side);
     return img.save(target, "JPG", 85);

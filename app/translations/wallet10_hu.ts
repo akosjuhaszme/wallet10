@@ -146,6 +146,18 @@
 <context>
     <name>EditCardPage</name>
     <message>
+        <source>Current colour</source>
+        <translation>Jelenlegi szín</translation>
+    </message>
+    <message>
+        <source>Remove front photo</source>
+        <translation>Előlap fotójának törlése</translation>
+    </message>
+    <message>
+        <source>Remove back photo</source>
+        <translation>Hátlap fotójának törlése</translation>
+    </message>
+    <message>
         <source>Add card</source>
         <translation>Kártya hozzáadása</translation>
     </message>

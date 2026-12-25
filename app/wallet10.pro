@@ -31,6 +31,7 @@ LIBS += -lbb
 SOURCES += \
     $$PWD/src/BarcodeImage.cpp \
     $$PWD/src/DocumentController.cpp \
+    $$PWD/src/PhotoImage.cpp \
     $$PWD/src/DocumentStore.cpp \
     $$PWD/src/PinVault.cpp \
     $$files($$PWD/3rdparty/mbedtls/library/*.c)
@@ -38,6 +39,7 @@ SOURCES += \
 HEADERS += \
     $$PWD/src/BarcodeImage.h \
     $$PWD/src/DocumentController.h \
+    $$PWD/src/PhotoImage.h \
     $$PWD/src/DocumentStore.h \
     $$PWD/src/PinVault.h
 

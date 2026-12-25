@@ -20,6 +20,9 @@ Page {
     function reloadCard() {
         card = _cards.card(cardId);
         isFavouriteCard = _cards.isFavourite(cardId);
+        // Emptied first: a replaced photo has the same path and would not be read again.
+        frontThumb.imageSource = "";
+        backThumb.imageSource = "";
         var f = _cards.photoPath(cardId, "front");
         frontThumb.imageSource = f != "" ? "file://" + f : "";
         var b = _cards.photoPath(cardId, "back");
