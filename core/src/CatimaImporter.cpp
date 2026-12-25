@@ -101,6 +101,10 @@ bool parsePoints(const std::string &str, int64_t *outPoints)
         return false;
     }
 
+    if (trimmed.size() - idx > 18) {
+        return false; // would overflow
+    }
+
     int64_t val = 0;
     for (; idx < trimmed.size(); ++idx) {
         char c = trimmed[idx];
@@ -121,7 +125,8 @@ uint32_t parseHexColor(const std::string &colorStr, bool *ok)
         s = s.substr(1);
     }
 
-    if (s.size() == 6 || s.size() == 8) {
+    // Catima writes the signed decimal of an Android colour; "-1754827" has 8 characters too.
+    if ((s.size() == 6 || s.size() == 8) && s[0] != '-') {
         uint32_t val = 0;
         for (std::string::size_type i = 0; i < s.size(); ++i) {
             char c = s[i];

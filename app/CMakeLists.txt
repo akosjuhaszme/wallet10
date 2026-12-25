@@ -55,6 +55,7 @@ add_executable(wallet10
     src/SqlCardRepositoryMapping.h
     src/BarcodeImage.cpp
     src/DocumentController.cpp
+    src/PhotoImage.cpp
     src/DocumentStore.cpp
     src/PinVault.cpp
     ${WALLET_CORE_SOURCES}

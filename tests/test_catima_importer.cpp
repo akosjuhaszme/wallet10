@@ -146,6 +146,24 @@ TEST_CASE("catima import real-style v2 export with lower-case headers")
     }
 }
 
+TEST_CASE("catima import reads signed decimal colours of every length")
+{
+    const std::string csv =
+        "_id,store,cardid,barcodetype,headercolor,balance\n"
+        "1,Red,1,CODE_128,-1754827,1\n"      // 8 characters, like a hex colour
+        "2,Nearly white,2,CODE_128,-65281,99999999999999999999\n"   // 6 characters
+        "3,Blue,3,CODE_128,-14776091,3\n";
+    const CatimaImportResult result = importCatimaCsv(csv);
+    CHECK(result.cards.size() == 3);
+    if (result.cards.size() == 3) {
+        CHECK(result.cards[0].colorArgb == 0xFFE53935u);
+        CHECK(result.cards[1].colorArgb == 0xFFFF00FFu);
+        CHECK(result.cards[2].colorArgb == 0xFF1E88E5u);
+        CHECK(result.cards[1].points == 0);
+    }
+    CHECK(result.warnings.size() == 1); // the balance does not fit
+}
+
 TEST_CASE("catima import maps UPC_E")
 {
     const CatimaImportResult result = importCatimaCsv("title,barcode,barcodeType\nUPCE card,01234565,UPC_E\n");

@@ -134,6 +134,26 @@ Page {
                     onClicked: { photoPicker.side = "back"; photoPicker.open(); }
                 }
             }
+            Button {
+                id: removeFront
+                visible: false
+                text: qsTr("Remove front photo")
+                horizontalAlignment: HorizontalAlignment.Fill
+                onClicked: {
+                    _cards.removePhoto(editPage.cardId, "front");
+                    editPage.showPhotoState();
+                }
+            }
+            Button {
+                id: removeBack
+                visible: false
+                text: qsTr("Remove back photo")
+                horizontalAlignment: HorizontalAlignment.Fill
+                onClicked: {
+                    _cards.removePhoto(editPage.cardId, "back");
+                    editPage.showPhotoState();
+                }
+            }
         }
     }
 
@@ -148,10 +168,16 @@ Page {
                     photoToast.body = qsTr("Could not read this picture.");
                     photoToast.show();
                 }
+                editPage.showPhotoState();
             }
         },
         SystemToast { id: photoToast }
     ]
+
+    function showPhotoState() {
+        removeFront.visible = _cards.photoPath(cardId, "front") != "";
+        removeBack.visible = _cards.photoPath(cardId, "back") != "";
+    }
 
     function selectByValue(dropDown, value) {
         for (var i = 0; i < dropDown.count(); ++i) {
@@ -183,8 +209,15 @@ Page {
         numberField.text = card.number;
         notesField.text = card.notes;
         selectByValue(formatDropDown, card.format);
-        if (!selectByValue(colorDropDown, card.colorHex))
-            colorHex = card.colorHex;
+        if (!selectByValue(colorDropDown, card.colorHex)) {
+            // An imported card can have any colour: keep it unless another one is chosen.
+            var option = optionDefinition.createObject();
+            option.text = qsTr("Current colour");
+            option.value = card.colorHex;
+            colorDropDown.add(option);
+            colorDropDown.setSelectedIndex(colorDropDown.count() - 1);
+        }
+        showPhotoState();
     }
 
     function save() {

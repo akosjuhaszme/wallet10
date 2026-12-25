@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "DocumentController.h"
+#include "PhotoImage.h"
 
 #include <QBuffer>
 #include <QDate>
@@ -60,22 +61,6 @@ bool encodeJpeg(const QImage &image, std::string *jpeg)
         return false;
     jpeg->assign(bytes.constData(), static_cast<size_t>(bytes.size()));
     return true;
-}
-
-QImage upright(const QImage &image, int exifOrientation)
-{
-    QTransform turn;
-    switch (exifOrientation) {
-    case 2: return image.mirrored(true, false);
-    case 3: turn.rotate(180); break;
-    case 4: return image.mirrored(false, true);
-    case 5: turn.rotate(90); return image.mirrored(false, true).transformed(turn);
-    case 6: turn.rotate(90); break;
-    case 7: turn.rotate(90); return image.mirrored(true, false).transformed(turn);
-    case 8: turn.rotate(270); break;
-    default: return image;
-    }
-    return image.transformed(turn);
 }
 
 } // namespace
@@ -497,13 +482,9 @@ QString DocumentController::importPhoto(const QString &id, bool front, const QSt
     if (!m_store.isOpen())
         return tr("The documents were locked. Unlock them and try again.");
 
-    QImage image = QImage::fromData(bytes);
+    const QImage image = readPhoto(bytes, MaxPhotoSide);
     if (image.isNull())
         return tr("Could not read this picture.");
-    if (image.width() > MaxPhotoSide || image.height() > MaxPhotoSide)
-        image = image.scaled(MaxPhotoSide, MaxPhotoSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-    image = upright(image, wallet::jpegOrientation(
-        reinterpret_cast<const unsigned char *>(bytes.constData()), static_cast<size_t>(bytes.size())));
 
     std::string jpeg;
     const bool ok = encodeJpeg(image, &jpeg) && m_store.setPhoto(toStd(id), front, jpeg);

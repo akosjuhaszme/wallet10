@@ -46,6 +46,7 @@ NavigationPane {
             var now = new Date().getTime();
             if (page.openedAt && (now - page.openedAt) > 3000) {
                 pointsPrompt.cardId = page.cardId;
+                pointsPrompt.inputField.defaultText = "";
                 pointsPrompt.show();
             }
         }
