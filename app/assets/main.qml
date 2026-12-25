@@ -237,7 +237,7 @@ NavigationPane {
             UndoBar {
                 id: undoBar
                 name: _cards.removedName
-                onUndo: _cards.undoRemove()
+                onUndo: nav.undoDelete()
             }
         }
 
@@ -264,10 +264,10 @@ NavigationPane {
                 onTriggered: nav.openDocuments()
             },
             ActionItem {
+                // Always enabled: on the phone the menu kept showing it grey after a delete.
                 title: qsTr("Undo delete")
-                enabled: _cards.removedName != ""
                 ActionBar.placement: ActionBarPlacement.InOverflow
-                onTriggered: _cards.undoRemove()
+                onTriggered: nav.undoDelete()
             },
             ActionItem {
                 title: qsTr("Sort")
@@ -401,6 +401,17 @@ NavigationPane {
     onNavigateToTransitionEnded: {
         for (var i = 0; i < pages.length; ++i)
             pages[i].destroy();
+    }
+
+    function undoDelete() {
+        var name = _cards.removedName;
+        if (name == "")
+            toast.body = qsTr("There is no deleted card to bring back.");
+        else if (_cards.undoRemove())
+            toast.body = qsTr("\"%1\" restored").arg(name);
+        else
+            toast.body = qsTr("The card could not be restored.");
+        toast.show();
     }
 
     function openCard(id) {
