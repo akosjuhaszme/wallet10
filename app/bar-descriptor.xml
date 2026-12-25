@@ -20,7 +20,8 @@
     <id>com.github.akosjuhaszme.wallet10</id>
     <name>Wallet10</name>
     <versionNumber>0.2.6</versionNumber>
-    <buildId>1</buildId>
+    <buildId>2</buildId>
+    <description>Loyalty cards with barcodes, and ID documents encrypted with a PIN. Everything stays on the phone. Alpha version. Requires a rooted phone with Development Mode.</description>
     <author>Wallet10 contributors</author>
 
     <initialWindow>
