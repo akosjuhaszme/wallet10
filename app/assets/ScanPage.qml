@@ -22,6 +22,7 @@ Page {
     // number, format key as used by _cards ("ean13", "code128", ...)
     signal scanned(string number, string format)
     property bool done: false
+    property bool cameraOn: false
 
     titleBar: TitleBar {
         title: qsTr("Scan barcode")
@@ -50,6 +51,10 @@ Page {
             verticalAlignment: VerticalAlignment.Fill
 
             onCameraOpened: {
+                if (!scanPage.cameraOn) { // paused while it was still opening
+                    camera.close();
+                    return;
+                }
                 getSettings(cameraSettings);
                 cameraSettings.focusMode = CameraFocusMode.ContinuousAuto;
                 cameraSettings.shootingMode = CameraShootingMode.Stabilization;
@@ -74,7 +79,7 @@ Page {
                             return;
                         }
                         scanPage.done = true;
-                        camera.stopViewfinder();
+                        scanPage.pauseCamera();
                         scanPage.scanned(data, key);
                     }
                 },
@@ -104,11 +109,26 @@ Page {
     }
 
     onCreationCompleted: {
+        resumeCamera();
+    }
+
+    function pauseCamera() {
+        if (!cameraOn)
+            return;
+        cameraOn = false;
+        camera.stopViewfinder();
+        camera.close();
+    }
+
+    function resumeCamera() {
+        if (cameraOn || done)
+            return;
+        cameraOn = true;
         camera.open(CameraUnit.Rear);
     }
 
     function closeCamera() {
-        camera.stopViewfinder();
-        camera.close();
+        done = true;
+        pauseCamera();
     }
 }
