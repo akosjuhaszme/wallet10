@@ -38,6 +38,37 @@ NavigationPane {
         ]
     }
 
+    // The page on top lets go of the camera while the app is minimised or the screen is off:
+    // an open viewfinder keeps the phone busy.
+    property bool covered: false
+    property bool asleep: false
+    function updateCamera() {
+        var page = nav.top;
+        if (!page || !page.pauseCamera)
+            return;
+        if (covered || asleep)
+            page.pauseCamera();
+        else
+            page.resumeCamera();
+    }
+    function appCovered() {
+        covered = true;
+        updateCamera();
+    }
+    function appShown() {
+        covered = false;
+        asleep = false;
+        updateCamera();
+    }
+    function appAsleep() {
+        asleep = true;
+        updateCamera();
+    }
+    function appAwake() {
+        asleep = false;
+        updateCamera();
+    }
+
     onPopTransitionEnded: {
         if (page.closeCamera)
             page.closeCamera();
@@ -484,6 +515,11 @@ NavigationPane {
     }
 
     onCreationCompleted: {
+        Application.thumbnail.connect(nav.appCovered);
+        Application.invisible.connect(nav.appCovered);
+        Application.fullscreen.connect(nav.appShown);
+        Application.asleep.connect(nav.appAsleep);
+        Application.awake.connect(nav.appAwake);
         _cards.cardsChanged.connect(nav.reload);
         _cards.viewChanged.connect(nav.reload);
         _docs.locked.connect(nav.documentsLocked);
