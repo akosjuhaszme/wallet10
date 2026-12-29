@@ -11,6 +11,6 @@ for c in "$M"/library/*.c; do
     [ -f "$o" ] || echo "$c $o"
 done | xargs -r -P "$(nproc)" -L 1 sh -c 'cc -std=c99 -O1 -I'"$M"'/include -I'"$M"'/library -c "$0" -o "$1"'
 c++ -std=c++11 -O1 -Wall -Wextra -Werror -Iapp/src -Icore/include -Ithird_party/doctest -I$M/include \
-    tests/vault/test_documentstore.cpp app/src/DocumentStore.cpp app/src/PinVault.cpp core/src/Document.cpp \
+    tests/vault/*.cpp app/src/DocumentStore.cpp app/src/DocumentBackup.cpp app/src/PinVault.cpp core/src/Document.cpp \
     "$B"/*.o -o "$B/vault_tests"
 "$B/vault_tests"

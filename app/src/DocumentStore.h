@@ -53,6 +53,19 @@ public:
     bool removePhoto(const std::string &id, bool front);
     bool photo(const std::string &id, bool front, std::string *jpeg) const;
 
+    // For the encrypted backup (DocumentBackup), which works beside the store on its own thread.
+    const std::string &directory() const { return m_directory; }
+    const pinvault::DataKey &key() const { return m_key; }
+    // Adds documents whose photo files are already in the directory. One that is still kept for
+    // Undo replaces the undo copy. False, with nothing changed, when an id is in the list.
+    bool adopt(const std::vector<wallet::Document> &documents);
+    // One photo file; writePhotoFile picks a new name.
+    static bool readPhotoFile(const std::string &directory, const pinvault::DataKey &key,
+                              const std::string &name, std::string *jpeg);
+    static bool writePhotoFile(const std::string &directory, const pinvault::DataKey &key,
+                               const std::string &jpeg, std::string *name);
+    static void deletePhotoFile(const std::string &directory, const std::string &name);
+
 private:
     DocumentStore(const DocumentStore &);
     DocumentStore &operator=(const DocumentStore &);

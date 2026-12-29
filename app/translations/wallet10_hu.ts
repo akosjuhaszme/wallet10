@@ -8,7 +8,7 @@
     <message><source>The card could not be restored.</source><translation>A kártyát nem sikerült visszaállítani.</translation></message>
     <message><source>Undo delete</source><translation>Törlés visszavonása</translation></message>
     <message><source>Documents</source><translation>Igazolványok</translation></message>
-    <message><source>Documents are not included in the backup.</source><translation>Az igazolványok nincsenek benne a mentésben.</translation></message>
+    <message><source>Documents have a backup of their own: Documents &gt; menu &gt; Encrypted backup.</source><translation>Az igazolványoknak saját mentésük van: Igazolványok &gt; menü &gt; Titkosított mentés.</translation></message>
     <message>
         <source>Cards</source>
         <translation>Kártyák</translation>
@@ -608,7 +608,8 @@
     <message><source>Set PIN</source><translation>PIN beállítása</translation></message>
     <message><source>Forgot the PIN?</source><translation>Elfelejtetted a PIN-t?</translation></message>
     <message><source>These are copies for your own reference. They do not replace the original documents.</source><translation>Ezek saját használatra készült másolatok, nem helyettesítik az eredeti okmányokat.</translation></message>
-    <message><source>No documents yet. Tap "Add document" to add your first one.</source><translation>Még nincs igazolványod. Koppints az „Igazolvány hozzáadása” gombra.</translation></message>
+    <message><source>No documents yet. Tap "Add document" to add your first one, or restore a backup from the menu (Encrypted backup).</source><translation>Még nincs igazolványod. Koppints az „Igazolvány hozzáadása” gombra, vagy állíts vissza egy mentést a menüből (Titkosított mentés).</translation></message>
+    <message><source>Encrypted backup</source><translation>Titkosított mentés</translation></message>
     <message><source>Add document</source><translation>Igazolvány hozzáadása</translation></message>
     <message><source>"%1" deleted</source><translation>„%1” törölve</translation></message>
     <message><source>Undo</source><translation>Visszavonás</translation></message>
@@ -640,6 +641,22 @@
 </context>
 <context>
     <name>DocumentController</name>
+    <message><source>Use a password of at least %1 characters, for example a few words.</source><translation>Legalább %1 karakteres jelszót adj meg, például pár szót.</translation></message>
+    <message><source>There are no documents to save.</source><translation>Nincs menthető igazolvány.</translation></message>
+    <message><source>The two passwords are not the same.</source><translation>A két jelszó nem egyezik.</translation></message>
+    <message><source>The Documents folder is not accessible.</source><translation>A Documents mappa nem érhető el.</translation></message>
+    <message><source>Choose a backup file first.</source><translation>Előbb válassz egy mentésfájlt.</translation></message>
+    <message><source>Enter the password of the backup.</source><translation>Add meg a mentés jelszavát.</translation></message>
+    <message><source>Wrong password.</source><translation>Hibás jelszó.</translation></message>
+    <message><source>This is not a Wallet10 document backup, or it was made by a newer version.</source><translation>Ez nem Wallet10-igazolványmentés, vagy újabb verzió készítette.</translation></message>
+    <message><source>The backup file is damaged. Nothing was restored.</source><translation>A mentésfájl sérült. Semmi nem állt vissza.</translation></message>
+    <message><source>A photo could not be read, so no backup was made. If you were just changing photos, try again.</source><translation>Egy fotó nem olvasható, ezért nem készült mentés. Ha épp fotót cseréltél, próbáld újra.</translation></message>
+    <message><source>The backup could not be read. Nothing was restored.</source><translation>A mentés nem olvasható. Semmi nem állt vissza.</translation></message>
+    <message><source>The backup could not be written. Is there enough free space?</source><translation>A mentést nem sikerült kiírni. Van elég szabad hely?</translation></message>
+    <message><source>Documents saved: %1</source><translation>Mentett igazolványok: %1</translation></message>
+    <message><source>The documents were locked before the restore ended. Unlock them and try again.</source><translation>Az igazolványok zárolódtak a visszaállítás vége előtt. Oldd fel, és próbáld újra.</translation></message>
+    <message><source>The documents could not be saved. Nothing was restored.</source><translation>Az igazolványokat nem sikerült elmenteni. Semmi nem állt vissza.</translation></message>
+    <message><source>Documents added: %1. Already here and left as they are: %2.</source><translation>Hozzáadott igazolványok: %1. Már megvolt, változatlan: %2.</translation></message>
     <message><source>There is no expiry date to remind you of.</source><translation>Nincs lejárati dátum, amelyre emlékeztetni lehetne.</translation></message>
     <message><source>%1 expires on %2</source><translation>%1 lejár: %2</translation></message>
     <message><source>The Calendar could not be opened.</source><translation>A Naptárat nem sikerült megnyitni.</translation></message>
@@ -678,5 +695,23 @@
     <message><source>"%1" deleted</source><translation>„%1” törölve</translation></message>
     <message><source>Undo</source><translation>Visszavonás</translation></message>
     <message><source>Hide</source><translation>Elrejtés</translation></message>
+</context>
+<context>
+    <name>DocumentBackupPage</name>
+    <message><source>Encrypted backup</source><translation>Titkosított mentés</translation></message>
+    <message><source>File: Documents/Wallet10/%1</source><translation>Fájl: Documents/Wallet10/%1</translation></message>
+    <message><source>Saves every document with its photos to one encrypted file in Documents/Wallet10. The file has a password of its own, not your PIN. Without the password nobody can open it, not even you. Copy the file off the phone, or it is lost with the phone.</source><translation>Minden igazolványt a fotóival együtt egy titkosított fájlba ment a Documents/Wallet10 mappába. A fájlnak saját jelszava van, nem a PIN-ed. A jelszó nélkül senki nem tudja megnyitni, te sem. Másold le a fájlt a telefonról, különben a telefonnal együtt elveszik.</translation></message>
+    <message><source>Save</source><translation>Mentés</translation></message>
+    <message><source>New password (at least 10 characters)</source><translation>Új jelszó (legalább 10 karakter)</translation></message>
+    <message><source>Repeat the password</source><translation>Jelszó még egyszer</translation></message>
+    <message><source>Save backup</source><translation>Mentés készítése</translation></message>
+    <message><source>Share the file</source><translation>Fájl megosztása</translation></message>
+    <message><source>Restore</source><translation>Visszaállítás</translation></message>
+    <message><source>Adds the documents that are missing here. Documents you already have are not changed.</source><translation>Hozzáadja az innen hiányzó igazolványokat. A meglévők nem változnak.</translation></message>
+    <message><source>No backup found in Documents/Wallet10.</source><translation>Nincs mentés a Documents/Wallet10 mappában.</translation></message>
+    <message><source>File: %1</source><translation>Fájl: %1</translation></message>
+    <message><source>Choose another file</source><translation>Másik fájl választása</translation></message>
+    <message><source>Password of the backup</source><translation>A mentés jelszava</translation></message>
+    <message><source>Wallet10 document backup (.w10d)</source><translation>Wallet10-igazolványmentés (.w10d)</translation></message>
 </context>
 </TS>

@@ -329,7 +329,7 @@ NavigationPane {
                 onTriggered: {
                     var result = _cards.exportBackup();
                     toast.body = result.ok && _docs.hasVault
-                        ? result.message + " " + qsTr("Documents are not included in the backup.") : result.message;
+                        ? result.message + " " + qsTr("Documents have a backup of their own: Documents > menu > Encrypted backup.") : result.message;
                     toast.show();
                 }
             },

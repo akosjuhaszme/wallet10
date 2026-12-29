@@ -33,6 +33,7 @@ SOURCES += \
     $$PWD/src/DocumentController.cpp \
     $$PWD/src/PhotoImage.cpp \
     $$PWD/src/DocumentStore.cpp \
+    $$PWD/src/DocumentBackup.cpp \
     $$PWD/src/PinVault.cpp \
     $$files($$PWD/3rdparty/mbedtls/library/*.c)
 
@@ -41,6 +42,7 @@ HEADERS += \
     $$PWD/src/DocumentController.h \
     $$PWD/src/PhotoImage.h \
     $$PWD/src/DocumentStore.h \
+    $$PWD/src/DocumentBackup.h \
     $$PWD/src/PinVault.h
 
 # Fetched by .github/scripts/fetch-mbedtls.sh

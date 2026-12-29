@@ -292,15 +292,7 @@ bool DocumentStore::setPhoto(const std::string &id, bool front, const std::strin
 {
     const int i = indexOf(id);
     std::string name;
-    if (i < 0 || jpeg.empty() || !randomName(&name))
-        return false;
-    std::string plain;
-    plain.reserve(name.size() + jpeg.size());
-    plain.append(name).append(jpeg);
-    std::string blob;
-    const bool sealed = pinvault::seal(m_key, plain, &blob) == pinvault::Ok;
-    pinvault::wipe(&plain);
-    if (!sealed || !writeFile(photoPath(name), blob))
+    if (i < 0 || !writePhotoFile(m_directory, m_key, jpeg, &name))
         return false;
     std::vector<Document> next = m_documents;
     Document &d = next[static_cast<size_t>(i)];
@@ -340,16 +332,63 @@ bool DocumentStore::photo(const std::string &id, bool front, std::string *jpeg) 
     if (i < 0)
         return false;
     const Document &d = m_documents[static_cast<size_t>(i)];
-    const std::string &name = front ? d.frontFile : d.backFile;
+    return readPhotoFile(m_directory, m_key, front ? d.frontFile : d.backFile, jpeg);
+}
+
+bool DocumentStore::readPhotoFile(const std::string &directory, const pinvault::DataKey &key,
+                                  const std::string &name, std::string *jpeg)
+{
     std::string blob, plain;
-    if (name.empty() || !readFile(photoPath(name), &blob)
-        || pinvault::open(m_key, blob, &plain) != pinvault::Ok)
+    if (name.empty() || !readFile(directory + "/" + name + ".pho", &blob)
+        || pinvault::open(key, blob, &plain) != pinvault::Ok)
         return false;
     const bool ok = plain.size() > NameSize && plain.compare(0, NameSize, name) == 0;
     if (ok)
         jpeg->assign(plain, NameSize, std::string::npos);
     pinvault::wipe(&plain);
     return ok;
+}
+
+bool DocumentStore::writePhotoFile(const std::string &directory, const pinvault::DataKey &key,
+                                   const std::string &jpeg, std::string *name)
+{
+    std::string fresh;
+    if (jpeg.empty() || !randomName(&fresh))
+        return false;
+    std::string plain, blob;
+    plain.reserve(fresh.size() + jpeg.size());
+    plain.append(fresh).append(jpeg);
+    const bool sealed = pinvault::seal(key, plain, &blob) == pinvault::Ok;
+    pinvault::wipe(&plain);
+    if (!sealed || !writeFile(directory + "/" + fresh + ".pho", blob))
+        return false;
+    name->swap(fresh);
+    return true;
+}
+
+void DocumentStore::deletePhotoFile(const std::string &directory, const std::string &name)
+{
+    ::unlink((directory + "/" + name + ".pho").c_str());
+}
+
+bool DocumentStore::adopt(const std::vector<Document> &documents)
+{
+    std::vector<Document> next = m_documents;
+    bool wasRemoved = false;
+    for (size_t i = 0; i < documents.size(); ++i) {
+        if (documents[i].id.empty() || indexOf(documents[i].id) >= 0)
+            return false;
+        wasRemoved = wasRemoved || (!m_removed.empty() && m_removed[0].id == documents[i].id);
+        next.push_back(documents[i]);
+    }
+    if (!commit(&next))
+        return false;
+    if (wasRemoved) {
+        ::unlink(path("removed.bin").c_str());
+        unlinkPhotos(m_removed[0]);
+        wipeDocuments(&m_removed);
+    }
+    return true;
 }
 
 // Removes photos the list does not mention (an interrupted replace or delete) and side files.
