@@ -57,6 +57,7 @@ add_executable(wallet10
     src/DocumentController.cpp
     src/PhotoImage.cpp
     src/DocumentStore.cpp
+    src/DocumentBackup.cpp
     src/PinVault.cpp
     ${WALLET_CORE_SOURCES}
     "${WALLET_ROOT}/third_party/qrcodegen/qrcodegen.c"
