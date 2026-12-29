@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "DocumentController.h"
+#include "DocumentBackup.h"
 #include "PhotoImage.h"
 
 #include <QBuffer>
@@ -16,6 +17,8 @@
 
 #include <bb/cascades/Application>
 #include <bb/cascades/Image>
+#include <bb/cascades/Invocation>
+#include <bb/cascades/InvokeQuery>
 #include <bb/system/InvokeManager>
 #include <bb/system/InvokeRequest>
 #include <bb/system/InvokeTargetReply>
@@ -23,6 +26,7 @@
 namespace {
 
 const int MinPinLength = 6;
+const int MinBackupPasswordLength = 10;
 const int MaxPhotoSide = 2048;
 const int FreeAttempts = 5;
 
@@ -46,6 +50,18 @@ std::string trimmed(const QVariant &value)
 QString reminderPath()
 {
     return QDir::homePath() + "/reminder.ics";
+}
+
+// BB10 apps see the shared storage as ./shared (needs access_shared).
+QString backupFolder()
+{
+    return QDir::currentPath() + "/shared/documents/Wallet10";
+}
+
+// The same password must work when another keyboard composes its accents differently.
+std::string backupPassword(const QString &password)
+{
+    return toStd(password.normalized(QString::NormalizationForm_C));
 }
 
 std::string today()
@@ -99,8 +115,47 @@ protected:
     }
 };
 
+// Writes or reads a backup off the UI thread, with copies of what it needs from the store.
+class BackupJob : public QThread
+{
+public:
+    BackupJob(bool restoring, const DocumentStore &store, QObject *parent)
+        : QThread(parent), restore(restoring), documents(store.documents()), already(0),
+          result(documentbackup::Failed), m_directory(store.directory()), m_key(store.key())
+    {
+    }
+    virtual ~BackupJob() { pinvault::wipe(&password); }
+
+    bool restore;
+    std::string path;
+    std::string password;
+    std::vector<wallet::Document> documents; // in: the store's list; out after a restore: the new ones
+    size_t already;                          // documents of the backup that were in the list
+    documentbackup::Result result;
+
+protected:
+    virtual void run()
+    {
+        if (!restore) {
+            const unsigned iterations = pinvault::calibrateIterations(2000, 200000, 2000000);
+            result = documentbackup::write(path, password, iterations, documents, m_directory, m_key);
+            return;
+        }
+        std::vector<std::string> present;
+        for (size_t i = 0; i < documents.size(); ++i)
+            present.push_back(documents[i].id);
+        std::vector<wallet::Document> added;
+        result = documentbackup::read(path, password, present, m_directory, m_key, &added, &already);
+        documents.swap(added);
+    }
+
+private:
+    std::string m_directory;
+    pinvault::DataKey m_key;
+};
+
 DocumentController::DocumentController(QObject *parent)
-    : QObject(parent), m_store(toStd(QDir::homePath() + "/documents")), m_job(0), m_invoke(new bb::system::InvokeManager(this)),
+    : QObject(parent), m_store(toStd(QDir::homePath() + "/documents")), m_job(0), m_backup(0), m_invoke(new bb::system::InvokeManager(this)),
       m_covered(false), m_asleep(false), m_awaySince(0)
 {
     clearCaptures();
@@ -119,6 +174,8 @@ DocumentController::~DocumentController()
 {
     if (m_job)
         m_job->wait();
+    if (m_backup)
+        m_backup->wait();
     m_store.lock();
     clearCaptures();
 }
@@ -187,7 +244,7 @@ void DocumentController::start(PinJob *job)
 
 QString DocumentController::createPin(const QString &pin, const QString &repeated)
 {
-    if (m_job || hasVault())
+    if (busy() || hasVault())
         return tr("Please wait.");
     const QString problem = checkNewPin(pin, repeated);
     if (!problem.isEmpty())
@@ -200,7 +257,7 @@ QString DocumentController::createPin(const QString &pin, const QString &repeate
 
 QString DocumentController::unlock(const QString &pin)
 {
-    if (m_job)
+    if (busy())
         return tr("Please wait.");
     const int wait = blockedSeconds();
     if (wait > 0)
@@ -219,7 +276,7 @@ QString DocumentController::unlock(const QString &pin)
 
 QString DocumentController::changePin(const QString &oldPin, const QString &pin, const QString &repeated)
 {
-    if (m_job || !unlocked())
+    if (busy() || !unlocked())
         return tr("Please wait.");
     const int wait = blockedSeconds();
     if (wait > 0)
@@ -289,7 +346,7 @@ void DocumentController::lock()
 
 bool DocumentController::resetAll()
 {
-    if (m_job)
+    if (busy())
         return false;
     const bool ok = m_store.destroy();
     clearCaptures();
@@ -584,6 +641,114 @@ void DocumentController::onCalendarAnswered()
         Q_EMIT calendarFailed(tr("The Calendar could not be opened.") + QString(" (%1)").arg(static_cast<int>(reply->error())));
     }
     reply->deleteLater();
+}
+
+// --- Backup ----------------------------------------------------------------------------------
+
+QString DocumentController::saveBackup(const QString &password, const QString &repeated)
+{
+    if (busy() || !unlocked())
+        return tr("Please wait.");
+    if (m_store.documents().empty())
+        return tr("There are no documents to save.");
+    if (password.length() < MinBackupPasswordLength)
+        return tr("Use a password of at least %1 characters, for example a few words.").arg(MinBackupPasswordLength);
+    if (password != repeated)
+        return tr("The two passwords are not the same.");
+    if (!QDir().mkpath(backupFolder()))
+        return tr("The Documents folder is not accessible.");
+    m_backup = new BackupJob(false, m_store, this);
+    m_backup->path = toStd(backupFolder() + "/documents-" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss") + ".w10d");
+    m_backup->password = backupPassword(password);
+    connect(m_backup, SIGNAL(finished()), this, SLOT(onBackupFinished()));
+    m_backup->start();
+    Q_EMIT stateChanged();
+    return QString();
+}
+
+QString DocumentController::restoreBackup(const QString &path, const QString &password)
+{
+    if (busy() || !unlocked())
+        return tr("Please wait.");
+    if (path.isEmpty())
+        return tr("Choose a backup file first.");
+    if (password.isEmpty())
+        return tr("Enter the password of the backup.");
+    m_backup = new BackupJob(true, m_store, this);
+    m_backup->path = toStd(path.startsWith("file://") ? path.mid(7) : path);
+    m_backup->password = backupPassword(password);
+    connect(m_backup, SIGNAL(finished()), this, SLOT(onBackupFinished()));
+    m_backup->start();
+    Q_EMIT stateChanged();
+    return QString();
+}
+
+void DocumentController::onBackupFinished()
+{
+    BackupJob *job = m_backup;
+    if (!job)
+        return;
+    m_backup = 0;
+    bool ok = job->result == documentbackup::Ok;
+    const int count = static_cast<int>(job->documents.size());
+    QString message, path;
+    if (job->result == documentbackup::WrongPassword) {
+        message = tr("Wrong password.");
+    } else if (job->result == documentbackup::NotABackup) {
+        message = tr("This is not a Wallet10 document backup, or it was made by a newer version.");
+    } else if (job->result == documentbackup::Damaged) {
+        message = tr("The backup file is damaged. Nothing was restored.");
+    } else if (job->result == documentbackup::PhotoMissing) {
+        message = tr("A photo could not be read, so no backup was made. If you were just changing photos, try again.");
+    } else if (!ok) {
+        message = job->restore ? tr("The backup could not be read. Nothing was restored.")
+                               : tr("The backup could not be written. Is there enough free space?");
+    } else if (!job->restore) {
+        path = fromStd(job->path);
+        message = tr("Documents saved: %1").arg(count);
+    } else if (!m_store.isOpen()) {
+        ok = false;
+        message = tr("The documents were locked before the restore ended. Unlock them and try again.");
+    } else if (count > 0 && !m_store.adopt(job->documents)) {
+        ok = false;
+        message = tr("The documents could not be saved. Nothing was restored.");
+    } else {
+        message = tr("Documents added: %1. Already here and left as they are: %2.").arg(count).arg(static_cast<int>(job->already));
+    }
+    const bool added = ok && job->restore && count > 0;
+    job->deleteLater();
+    Q_EMIT stateChanged();
+    if (added)
+        Q_EMIT documentsChanged();
+    Q_EMIT backupFinished(ok, message, path);
+}
+
+QString DocumentController::newestBackup() const
+{
+    const QDir folder(backupFolder());
+    const QStringList names = folder.entryList(QStringList("*.w10d"), QDir::Files, QDir::Time);
+    return names.isEmpty() ? QString() : folder.absoluteFilePath(names.first());
+}
+
+void DocumentController::shareBackup(const QString &path)
+{
+    using namespace bb::cascades;
+    // Other apps cannot follow our own ./shared, only the real folder.
+    const QString shared = "/accounts/1000/shared/documents/Wallet10/" + path.section('/', -1);
+    Invocation *invocation = Invocation::create(InvokeQuery::create().parent(this)
+                                                    .uri(QUrl::fromLocalFile(shared))
+                                                    .mimeType("application/octet-stream")
+                                                    .invokeActionId("bb.action.SHARE"));
+    invocation->setParent(this);
+    connect(invocation, SIGNAL(armed()), this, SLOT(onShareArmed()));
+    connect(invocation, SIGNAL(finished()), invocation, SLOT(deleteLater()));
+}
+
+void DocumentController::onShareArmed()
+{
+    bb::cascades::Invocation *invocation = qobject_cast<bb::cascades::Invocation *>(sender());
+    if (invocation)
+        invocation->trigger("bb.action.SHARE");
 }
 
 // --- Types -----------------------------------------------------------------------------------

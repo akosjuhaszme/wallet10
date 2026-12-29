@@ -18,8 +18,11 @@ picks up the phone, or from files copied off it. AuthBerry needs the same protec
   removed at start. A picture picked from the gallery stays there unencrypted, and the app says so.
 - **Undo.** The last deleted document can be restored for 24 hours, also after locking, until another one is deleted.
   It stays encrypted on disk; the first unlock after 24 hours removes it with its photos.
-- **Backup.** Documents are not part of the JSON backup, and the app says so after a backup. An encrypted export can follow.
-- **Forgotten PIN.** No recovery; all documents can be deleted to start again.
+- **Backup.** Documents are not part of the JSON backup, and the app says so after a backup. *Encrypted backup* (0.3.0) writes
+  them with their photos to one `.w10d` file in Documents/Wallet10. The file has its own random key, wrapped with a separate
+  password (at least 10 characters, about two seconds of PBKDF2), because it is meant to leave the phone. A checksum tells a
+  damaged file from a wrong password. Restoring only adds missing documents. Format: `app/src/DocumentBackup.h`.
+- **Forgotten PIN.** No recovery, except from a backup; all documents can be deleted to start again.
 
 ## Limits
 - Whoever copies the files (root, for example) can guess PINs offline. Iterations only slow this down, so a short numeric PIN is weak.

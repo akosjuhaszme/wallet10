@@ -216,7 +216,7 @@ Page {
             Label {
                 id: emptyLabel
                 visible: false
-                text: qsTr("No documents yet. Tap \"Add document\" to add your first one.")
+                text: qsTr("No documents yet. Tap \"Add document\" to add your first one, or restore a backup from the menu (Encrypted backup).")
                 multiline: true
                 textStyle.textAlign: TextAlign.Center
                 horizontalAlignment: HorizontalAlignment.Center
@@ -260,6 +260,12 @@ Page {
             enabled: _docs.unlocked
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: listPage.navPane.push(pinPageDefinition.createObject())
+        },
+        ActionItem {
+            title: qsTr("Encrypted backup")
+            enabled: _docs.unlocked
+            ActionBar.placement: ActionBarPlacement.InOverflow
+            onTriggered: listPage.navPane.push(backupPageDefinition.createObject())
         }
     ]
 
@@ -286,6 +292,10 @@ Page {
         ComponentDefinition {
             id: pinPageDefinition
             source: "asset:///DocumentPinPage.qml"
+        },
+        ComponentDefinition {
+            id: backupPageDefinition
+            source: "asset:///DocumentBackupPage.qml"
         },
         SystemDialog {
             id: resetDialog

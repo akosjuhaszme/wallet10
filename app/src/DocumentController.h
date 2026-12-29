@@ -14,6 +14,7 @@
 #include <QVariantMap>
 
 class PinJob;
+class BackupJob;
 namespace bb { namespace system { class InvokeManager; } }
 
 // Exposed to QML as "_docs". Documents travel as QVariantMaps with the keys id, type, title,
@@ -24,7 +25,7 @@ class DocumentController : public QObject
     Q_OBJECT
     Q_PROPERTY(bool hasVault READ hasVault NOTIFY stateChanged)
     Q_PROPERTY(bool unlocked READ unlocked NOTIFY stateChanged)
-    // A PIN is being checked or set (takes about a second, on its own thread).
+    // A PIN is being checked or set, or a backup is running (seconds, on their own thread).
     Q_PROPERTY(bool busy READ busy NOTIFY stateChanged)
     // Title of the last deleted document while undoRemove() can bring it back, otherwise "".
     Q_PROPERTY(QString removedTitle READ removedTitle NOTIFY documentsChanged)
@@ -36,7 +37,7 @@ public:
 
     bool hasVault() const { return m_store.hasVault(); }
     bool unlocked() const { return m_store.isOpen(); }
-    bool busy() const { return m_job != 0; }
+    bool busy() const { return m_job != 0 || m_backup != 0; }
     QString removedTitle() const;
     int lockMinutes() const;
     void setLockMinutes(int minutes);
@@ -75,6 +76,16 @@ public:
     // user saves it. Returns "" or a message; calendarFailed may follow.
     Q_INVOKABLE QString remindInCalendar(const QString &id);
 
+    // Encrypted backup with its own password, in Documents/Wallet10. Both return "" when the work
+    // has started, otherwise a message; the outcome arrives with backupFinished.
+    Q_INVOKABLE QString saveBackup(const QString &password, const QString &repeated);
+    // Only adds documents that are not in the list.
+    Q_INVOKABLE QString restoreBackup(const QString &path, const QString &password);
+    // Path of the newest backup in Documents/Wallet10, "" when there is none.
+    Q_INVOKABLE QString newestBackup() const;
+    // Opens the phone's Share menu for a backup file.
+    Q_INVOKABLE void shareBackup(const QString &path);
+
     Q_INVOKABLE QStringList typeKeys() const;
     Q_INVOKABLE QString typeLabel(const QString &key) const;
 
@@ -87,6 +98,8 @@ Q_SIGNALS:
     // error is "" on success.
     void pinFinished(const QString &error);
     void calendarFailed(const QString &message);
+    // message is the result in words; path is the file just written, "" after a restore or error.
+    void backupFinished(bool ok, const QString &message, const QString &path);
 
 private Q_SLOTS:
     void onJobFinished();
@@ -96,6 +109,8 @@ private Q_SLOTS:
     void onAwake();
     void onAwayTimeout();
     void onCalendarAnswered();
+    void onBackupFinished();
+    void onShareArmed();
 
 private:
     QString checkNewPin(const QString &pin, const QString &repeated) const;
@@ -109,6 +124,7 @@ private:
 
     DocumentStore m_store;
     PinJob *m_job;
+    BackupJob *m_backup;
     bb::system::InvokeManager *m_invoke;
     QTimer m_awayTimer;
     bool m_covered;   // minimised or behind another app
