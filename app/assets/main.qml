@@ -166,6 +166,7 @@ NavigationPane {
                                         }
                                         ActionItem {
                                             title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                            imageSource: "asset:///images/ic_star.png"
                                             onTriggered: {
                                                 if (ListItemData.isFavourite) _cards.removeFavourite();
                                                 else _cards.setFavourite(ListItemData.id);
@@ -211,6 +212,7 @@ NavigationPane {
                                         }
                                         ActionItem {
                                             title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                            imageSource: "asset:///images/ic_star.png"
                                             onTriggered: {
                                                 if (ListItemData.isFavourite)
                                                     _cards.removeFavourite();
@@ -293,6 +295,7 @@ NavigationPane {
             },
             ActionItem {
                 title: qsTr("Quick barcode")
+                imageSource: "asset:///images/ic_barcode.png"
                 enabled: nav.hasFavouriteCard
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: {
@@ -301,6 +304,7 @@ NavigationPane {
             },
             ActionItem {
                 title: qsTr("Documents")
+                imageSource: "asset:///images/ic_document.png"
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: nav.openDocuments()
             },
