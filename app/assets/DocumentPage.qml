@@ -70,16 +70,19 @@ Page {
         },
         ActionItem {
             title: qsTr("Change front photo")
+            imageSource: "asset:///images/ic_camera.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: documentPage.changePhoto(true)
         },
         ActionItem {
             title: qsTr("Change back photo")
+            imageSource: "asset:///images/ic_camera.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: documentPage.changePhoto(false)
         },
         ActionItem {
             title: qsTr("Remind me in Calendar")
+            imageSource: "asset:///images/ic_calendar.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             enabled: documentPage.doc.expiryState == "ok" || documentPage.doc.expiryState == "soon"
             onTriggered: {

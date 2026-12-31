@@ -51,6 +51,7 @@ Page {
         },
         ActionItem {
             title: qsTr("Add / redeem points")
+            imageSource: "asset:///images/ic_points.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: {
                 pointsPrompt.inputField.defaultText = "";
@@ -59,6 +60,7 @@ Page {
         },
         ActionItem {
             title: qsTr("Points history")
+            imageSource: "asset:///images/ic_history.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: {
                 var page = historyPageDefinition.createObject();
@@ -68,6 +70,7 @@ Page {
         },
         ActionItem {
             title: cardPage.isFavouriteCard ? qsTr("Remove favourite") : qsTr("Set as favourite")
+            imageSource: "asset:///images/ic_star.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: {
                 if (cardPage.isFavouriteCard)

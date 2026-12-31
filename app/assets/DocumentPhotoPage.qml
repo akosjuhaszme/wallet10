@@ -30,11 +30,13 @@ Page {
     actions: [
         ActionItem {
             title: photoPage.front ? qsTr("Show back") : qsTr("Show front")
+            imageSource: "asset:///images/ic_flip.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: photoPage.front = !photoPage.front
         },
         ActionItem {
             title: qsTr("Rotate")
+            imageSource: "asset:///images/ic_rotate.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: _docs.rotatePhoto(photoPage.documentId, photoPage.front)
         },

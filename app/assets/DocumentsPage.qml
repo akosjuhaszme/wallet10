@@ -259,6 +259,7 @@ Page {
         },
         ActionItem {
             title: qsTr("PIN and locking")
+            imageSource: "asset:///images/ic_lock.png"
             enabled: _docs.unlocked
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: listPage.navPane.push(pinPageDefinition.createObject())
