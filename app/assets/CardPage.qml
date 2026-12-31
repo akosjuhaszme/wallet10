@@ -12,6 +12,11 @@ Page {
     property int areaWidth: 0
     property int areaHeight: 0
     property bool isFavouriteCard: false
+    signal editRequested(int which)
+
+    shortcuts: [
+        Shortcut { key: "e"; onTriggered: cardPage.editRequested(cardPage.cardId) }
+    ]
 
     onCardIdChanged: {
         reloadCard();
@@ -38,6 +43,12 @@ Page {
     }
 
     actions: [
+        ActionItem {
+            title: qsTr("Edit")
+            imageSource: "asset:///images/ic_edit.png"
+            ActionBar.placement: ActionBarPlacement.OnBar
+            onTriggered: cardPage.editRequested(cardPage.cardId)
+        },
         ActionItem {
             title: qsTr("Add / redeem points")
             ActionBar.placement: ActionBarPlacement.OnBar

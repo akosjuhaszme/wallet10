@@ -88,6 +88,7 @@
 </context>
 <context>
     <name>CardPage</name>
+    <message><source>Edit</source><translation>Szerkesztés</translation></message>
     <message>
         <source>Set as favourite</source>
         <translation>Beállítás kedvencnek</translation>
