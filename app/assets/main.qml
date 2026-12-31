@@ -31,6 +31,7 @@ NavigationPane {
             title: qsTr("About")
             onTriggered: {
                 var page = aboutPageDefinition.createObject();
+                page.navPane = nav;
                 nav.push(page);
             }
         }

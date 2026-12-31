@@ -14,6 +14,7 @@
  */
 // Modified for Wallet10 (MIT for the changes).
 #include "applicationui.h"
+#include "Feedback.h"
 
 #include "BarcodeImage.h"
 #include "CardController.h"
@@ -51,10 +52,12 @@ ApplicationUI::ApplicationUI(QObject *parent) :
     m_documents = new DocumentController(this);
 
     BarcodeImage *barcodes = new BarcodeImage(this);
+    Feedback *feedback = new Feedback("akosjuhaszme+bb@gmail.com", "https://github.com/akosjuhaszme/wallet10/issues/new/choose", false, this);
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
     qml->setContextProperty("_cards", m_cards);
     qml->setContextProperty("_docs", m_documents);
     qml->setContextProperty("_barcodes", barcodes);
+    qml->setContextProperty("_feedback", feedback);
     if (!qml->hasErrors()) {
         AbstractPane *root = qml->createRootObject<AbstractPane>();
         if (root) {

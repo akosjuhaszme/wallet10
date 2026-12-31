@@ -715,4 +715,25 @@
     <message><source>Password of the backup</source><translation>A mentés jelszava</translation></message>
     <message><source>Wallet10 document backup (.w10d)</source><translation>Wallet10-igazolványmentés (.w10d)</translation></message>
 </context>
+<context>
+    <name>FeedbackPage</name>
+    <message><source>Send feedback</source><translation>Visszajelzés küldése</translation></message>
+    <message><source>Found a fault, or have an idea? Write an e-mail. English or Hungarian is fine. You see the whole message before you send it.</source><translation>Hibát találtál, vagy van egy ötleted? Írj e-mailt, akár magyarul. Küldés előtt a teljes levelet látod.</translation></message>
+    <message><source>Already filled in: %1</source><translation>Előre kitöltve: %1</translation></message>
+    <message><source>Write e-mail</source><translation>E-mail írása</translation></message>
+    <message><source>No e-mail on this phone? Scan this code with another device to open the form on GitHub. It needs a GitHub account, and what you write there is public.</source><translation>Nincs e-mail ezen a telefonon? Olvasd be ezt a kódot egy másik eszközzel, és megnyílik az űrlap a GitHubon. GitHub-fiók kell hozzá, és amit oda írsz, az nyilvános.</translation></message>
+</context>
+<context>
+    <name>Feedback</name>
+    <message><source>What happened, or what would you like?</source><translation>Mi történt, vagy mit szeretnél?</translation></message>
+    <message><source>What did you do just before, and what did you expect?</source><translation>Mit csináltál közvetlenül előtte, és mit vártál?</translation></message>
+    <message><source>Log, newest line first. Delete anything you do not want to send:</source><translation>Napló, a legújabb sorral kezdve. Töröld, amit nem szeretnél elküldeni:</translation></message>
+    <message><source>feedback</source><translation>visszajelzés</translation></message>
+    <message><source>The e-mail composer did not open.</source><translation>Nem nyílt meg a levélíró.</translation></message>
+    <message><source>The e-mail composer did not open (error %1). Use the code below instead.</source><translation>Nem nyílt meg a levélíró (hiba: %1). Használd helyette a lenti kódot.</translation></message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message><source>Send feedback</source><translation>Visszajelzés küldése</translation></message>
+</context>
 </TS>

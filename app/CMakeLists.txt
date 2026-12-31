@@ -44,7 +44,7 @@ target_include_directories(mbedtls_bundled PUBLIC "${MBEDTLS_DIR}/include" PRIVA
 
 file(GLOB WALLET_CORE_SOURCES CONFIGURE_DEPENDS "${WALLET_ROOT}/core/src/*.cpp")
 
-qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/CardController.h src/DocumentController.h src/BarcodeImage.h)
+qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/CardController.h src/DocumentController.h src/BarcodeImage.h src/Feedback.h)
 
 add_executable(wallet10
     src/main.cpp
@@ -54,6 +54,8 @@ add_executable(wallet10
     src/SqlCardRepository.h
     src/SqlCardRepositoryMapping.h
     src/BarcodeImage.cpp
+    src/Feedback.cpp
+    src/LogScrub.cpp
     src/DocumentController.cpp
     src/PhotoImage.cpp
     src/DocumentStore.cpp
@@ -76,6 +78,8 @@ target_link_libraries(wallet10 PRIVATE
     bbcascadesmultimedia
     bbcascadespickers
     camapi
+    bbdevice
+    bbplatform
     bbsystem
     bb
     QtDeclarative
