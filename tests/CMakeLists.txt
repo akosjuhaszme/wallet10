@@ -19,5 +19,5 @@ target_include_directories(wallet_tests PRIVATE ${PROJECT_SOURCE_DIR}/third_part
 target_link_libraries(wallet_tests PRIVATE wallet_core)
 add_test(NAME wallet_tests COMMAND wallet_tests)
 
-add_executable(logscrub_tests test_logscrub.cpp ${PROJECT_SOURCE_DIR}/app/src/LogScrub.cpp)
+add_executable(logscrub_tests logscrub/test_logscrub.cpp ${PROJECT_SOURCE_DIR}/app/src/LogScrub.cpp)
 add_test(NAME logscrub_tests COMMAND logscrub_tests)

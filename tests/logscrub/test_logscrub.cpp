@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "../app/src/LogScrub.h"
+#include "../../app/src/LogScrub.h"
 #include <cstdio>
 
 static int g_failed = 0;
