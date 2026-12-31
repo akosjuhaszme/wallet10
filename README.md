@@ -109,3 +109,7 @@ If you enjoy using Wallet10 and would like to support its development, you can [
 ## License
 
 [MIT](LICENSE). Third-party code: [doctest](https://github.com/doctest/doctest) (MIT, tests only), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0, fetched at build time).
+
+## Feedback
+
+Swipe down from the top > *About* > *Send feedback* opens the phone's mail composer with the app and phone version filled in. Nothing is sent until you press Send. You can also use the [form on GitHub](https://github.com/akosjuhaszme/wallet10/issues/new/choose).

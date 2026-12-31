@@ -3,14 +3,22 @@ import bb.cascades 1.4
 
 Page {
     id: aboutPage
+    property variant navPane // set by main.qml
 
     // Single place for the support link (also encoded in the QR code below).
     property string kofiUrl: "https://ko-fi.com/akosjuhaszme"
-    property string repoUrl: "https://github.com/akosjuhaszme/bb-wallet"
+    property string repoUrl: "https://github.com/akosjuhaszme/wallet10"
 
     titleBar: TitleBar {
         title: qsTr("About")
     }
+
+    attachedObjects: [
+        ComponentDefinition {
+            id: feedbackPageDefinition
+            source: "asset:///FeedbackPage.qml"
+        }
+    ]
 
     function openUrl(url) {
         _cards.openUrl(url);
@@ -37,6 +45,11 @@ Page {
                 multiline: true
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.textAlign: TextAlign.Center
+            }
+            Button {
+                text: qsTr("Send feedback")
+                horizontalAlignment: HorizontalAlignment.Center
+                onClicked: aboutPage.navPane.push(feedbackPageDefinition.createObject())
             }
             Button {
                 text: qsTr("Source code on GitHub")
