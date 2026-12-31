@@ -27,15 +27,13 @@ NavigationPane {
                 nav.push(page);
             }
         }
-        actions: [
-            ActionItem {
-                title: qsTr("About")
-                onTriggered: {
-                    var page = aboutPageDefinition.createObject();
-                    nav.push(page);
-                }
+        helpAction: HelpActionItem {
+            title: qsTr("About")
+            onTriggered: {
+                var page = aboutPageDefinition.createObject();
+                nav.push(page);
             }
-        ]
+        }
     }
 
     // The page on top lets go of the camera while the app is minimised or the screen is off:
@@ -238,6 +236,7 @@ NavigationPane {
                             _cards.markUsed(data.id);
                             var page = cardPageDefinition.createObject();
                             page.navPane = nav;
+                            page.editRequested.connect(nav.editCard);
                             page.cardId = data.id;
                             page.openedAt = new Date().getTime();
                             nav.push(page);
@@ -308,14 +307,16 @@ NavigationPane {
             ActionItem {
                 // Always enabled: on the phone the menu kept showing it grey after a delete.
                 title: qsTr("Undo delete")
+                imageSource: "asset:///images/ic_undo.png"
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: nav.undoDelete()
             },
             ActionItem {
                 title: qsTr("Sort")
+                imageSource: "asset:///images/ic_sort.png"
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
-                    var mode = _cards.sortMode();
+                    var mode = _cards.sortMode; // a property: with () it is an error in QML
                     sortDialog.clearList();
                     sortDialog.appendItem(qsTr("By name"), true, mode == "name");
                     sortDialog.appendItem(qsTr("By issuer"), true, mode == "issuer");
@@ -325,6 +326,7 @@ NavigationPane {
             },
             ActionItem {
                 title: qsTr("Back up cards")
+                imageSource: "asset:///images/ic_export.png"
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
                     var result = _cards.exportBackup();
@@ -335,6 +337,7 @@ NavigationPane {
             },
             ActionItem {
                 title: qsTr("Restore / import")
+                imageSource: "asset:///images/ic_import.png"
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
                     importPicker.open();
@@ -462,9 +465,14 @@ NavigationPane {
         _cards.markUsed(id);
         var page = cardPageDefinition.createObject();
         page.navPane = nav;
+        page.editRequested.connect(nav.editCard);
         page.cardId = id;
         page.openedAt = new Date().getTime();
         nav.push(page);
+    }
+
+    function editCard(id) {
+        openEditor(id, false);
     }
 
     function openEditor(id, scanFirst) {

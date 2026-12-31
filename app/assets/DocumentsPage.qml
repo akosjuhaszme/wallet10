@@ -246,11 +246,13 @@ Page {
         ActionItem {
             // Always enabled: on the phone the menu kept showing it grey after a delete.
             title: qsTr("Undo delete")
+            imageSource: "asset:///images/ic_undo.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: listPage.undoDelete()
         },
         ActionItem {
             title: qsTr("Lock now")
+            imageSource: "asset:///images/ic_lock.png"
             enabled: _docs.unlocked
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: _docs.lock()
@@ -263,6 +265,7 @@ Page {
         },
         ActionItem {
             title: qsTr("Encrypted backup")
+            imageSource: "asset:///images/ic_export.png"
             enabled: _docs.unlocked
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: listPage.navPane.push(backupPageDefinition.createObject())

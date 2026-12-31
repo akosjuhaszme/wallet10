@@ -40,35 +40,6 @@ Page {
 
         Divider { }
 
-        Label {
-            text: qsTr("Sort cards")
-            textStyle.base: SystemDefaults.TextStyles.SubtitleText
-            topMargin: ui.du(2)
-        }
-
-        DropDown {
-            title: qsTr("Sort order")
-            Option {
-                text: qsTr("By name")
-                value: "name"
-                selected: _cards.sortMode == "name"
-            }
-            Option {
-                text: qsTr("By issuer")
-                value: "issuer"
-                selected: _cards.sortMode == "issuer"
-            }
-            Option {
-                text: qsTr("Most used first")
-                value: "used"
-                selected: _cards.sortMode == "used"
-            }
-            onSelectedValueChanged: {
-                _cards.sortMode = selectedValue;
-            }
-        }
-
-        Divider { }
         DropDown {
             title: qsTr("Card view")
             Option { text: qsTr("List"); value: "list"; selected: _cards.viewMode == "list" }
