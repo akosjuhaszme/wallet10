@@ -11,6 +11,10 @@ It also keeps encrypted copies of your ID documents behind a PIN.
 > **Status: alpha.** Unsigned development builds run on a **rooted** BlackBerry Passport (OS 10.3.3). Every push to `main` builds a
 > `.bar` in CI (artifact `wallet10-dev-bar` on the [Actions](../../actions) page). See the [roadmap](docs/ROADMAP.md).
 
+<p>
+  <img src="docs/screenshots/cards.png" width="360" alt="Loyalty cards as coloured tiles">
+</p>
+
 ## Features
 
 Working now:
