@@ -112,4 +112,4 @@ If you enjoy using Wallet10 and would like to support its development, you can [
 
 ## Feedback
 
-Swipe down from the top > *About* > *Send feedback* opens the phone's mail composer with the app and phone version filled in. Nothing is sent until you press Send. You can also use the [form on GitHub](https://github.com/akosjuhaszme/wallet10/issues/new/choose).
+Swipe down from the top > *About* > *Bug report / feedback* is a short form that opens the phone's mail composer with your text and the app and phone version filled in. Nothing is sent until you press Send. You can also use the [form on GitHub](https://github.com/akosjuhaszme/wallet10/issues/new/choose).

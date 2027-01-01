@@ -516,16 +516,6 @@
     </message>
 </context>
 <context>
-    <name>AboutPage</name>
-    <message><source>About</source><translation>Névjegy</translation></message>
-    <message><source>Version %1</source><translation>Verzió: %1</translation></message>
-    <message><source>Open-source loyalty card wallet for BlackBerry 10. Free software under the MIT licence.</source><translation>Nyílt forráskódú hűségkártya-tárca BlackBerry 10-re. Szabad szoftver, MIT licenc alatt.</translation></message>
-    <message><source>Source code on GitHub</source><translation>Forráskód a GitHubon</translation></message>
-    <message><source>Support the project</source><translation>Támogasd a projektet</translation></message>
-    <message><source>If Wallet10 is useful to you, you can support its development on Ko-fi. Scan the code with another phone or open the link.</source><translation>Ha hasznos számodra a Wallet10, a Ko-fin támogathatod a fejlesztését. Olvasd be a kódot egy másik telefonnal, vagy nyisd meg a linket.</translation></message>
-    <message><source>Open Ko-fi</source><translation>Ko-fi megnyitása</translation></message>
-</context>
-<context>
     <name>DocumentCameraPage</name>
     <message><source>Front photo</source><translation>Előlap fotója</translation></message>
     <message><source>Back photo</source><translation>Hátlap fotója</translation></message>
@@ -716,24 +706,62 @@
     <message><source>Wallet10 document backup (.w10d)</source><translation>Wallet10-igazolványmentés (.w10d)</translation></message>
 </context>
 <context>
-    <name>FeedbackPage</name>
-    <message><source>Send feedback</source><translation>Visszajelzés küldése</translation></message>
-    <message><source>Found a fault, or have an idea? Write an e-mail. English or Hungarian is fine. You see the whole message before you send it.</source><translation>Hibát találtál, vagy van egy ötleted? Írj e-mailt, akár magyarul. Küldés előtt a teljes levelet látod.</translation></message>
-    <message><source>Already filled in: %1</source><translation>Előre kitöltve: %1</translation></message>
-    <message><source>Write e-mail</source><translation>E-mail írása</translation></message>
-    <message><source>No e-mail on this phone? Scan this code with another device to open the form on GitHub. It needs a GitHub account, and what you write there is public.</source><translation>Nincs e-mail ezen a telefonon? Olvasd be ezt a kódot egy másik eszközzel, és megnyílik az űrlap a GitHubon. GitHub-fiók kell hozzá, és amit oda írsz, az nyilvános.</translation></message>
-</context>
-<context>
     <name>Feedback</name>
     <message><source>What happened, or what would you like?</source><translation>Mi történt, vagy mit szeretnél?</translation></message>
     <message><source>What did you do just before, and what did you expect?</source><translation>Mit csináltál közvetlenül előtte, és mit vártál?</translation></message>
     <message><source>Log, newest line first. Delete anything you do not want to send:</source><translation>Napló, a legújabb sorral kezdve. Töröld, amit nem szeretnél elküldeni:</translation></message>
-    <message><source>feedback</source><translation>visszajelzés</translation></message>
     <message><source>The e-mail composer did not open.</source><translation>Nem nyílt meg a levélíró.</translation></message>
     <message><source>The e-mail composer did not open (error %1). Use the code below instead.</source><translation>Nem nyílt meg a levélíró (hiba: %1). Használd helyette a lenti kódot.</translation></message>
 </context>
 <context>
     <name>AboutPage</name>
-    <message><source>Send feedback</source><translation>Visszajelzés küldése</translation></message>
+    <message><source>About</source><translation>Névjegy</translation></message>
+    <message><source>Help</source><translation>Súgó</translation></message>
+    <message><source>Changelog</source><translation>Újdonságok</translation></message>
+    <message><source>Version %1</source><translation>Verzió: %1</translation></message>
+    <message><source>Loyalty cards and ID documents on BlackBerry 10</source><translation>Hűségkártyák és igazolványok BlackBerry 10-en</translation></message>
+    <message><source>Keep every loyalty card on the phone and show its barcode at the till. ID documents are kept encrypted, behind a PIN.</source><translation>Minden hűségkártyád a telefonon van, a vonalkódjukat a pénztárnál mutathatod fel. Az igazolványok titkosítva, PIN-kód mögött vannak.</translation></message>
+    <message><source>Your data</source><translation>Az adataid</translation></message>
+    <message><source>Everything stays on the phone. Card photos and numbers leave it only in the backup files you make.</source><translation>Minden a telefonon marad. A kártyák fotói és számai csak az általad készített mentésekben kerülnek ki róla.</translation></message>
+    <message><source>Licence</source><translation>Licenc</translation></message>
+    <message><source>Free software under the MIT licence. Uses Mbed TLS (Apache-2.0). Not related to the BlackBerry Wallet app. Program names and logos belong to their owners.</source><translation>Szabad szoftver az MIT licenc alatt. Mbed TLS-t használ (Apache-2.0). Nincs köze a BlackBerry Wallet alkalmazáshoz. A programok nevei és logói a tulajdonosaiké.</translation></message>
+    <message><source>Bug report / feedback</source><translation>Hibajelentés / visszajelzés</translation></message>
+    <message><source>Source code on GitHub</source><translation>Forráskód a GitHubon</translation></message>
+    <message><source>Support the project</source><translation>Támogasd a projektet</translation></message>
+    <message><source>If Wallet10 is useful to you, you can support its development on Ko-fi. Scan the code with another phone or open the link.</source><translation>Ha hasznos számodra a Wallet10, a Ko-fin támogathatod a fejlesztését. Olvasd be a kódot egy másik telefonnal, vagy nyisd meg a linket.</translation></message>
+    <message><source>Open Ko-fi</source><translation>Ko-fi megnyitása</translation></message>
+    <message><source>Cards</source><translation>Kártyák</translation></message>
+    <message><source>Add card: scan the barcode, or type the number.</source><translation>Kártya hozzáadása: olvasd be a vonalkódot, vagy írd be a számot.</translation></message>
+    <message><source>Tap a card to show its barcode. Hold it to edit or delete it.</source><translation>Koppints egy kártyára a vonalkódjáért. Nyomd hosszan a szerkesztéshez vagy törléshez.</translation></message>
+    <message><source>Menu: sort, back up, restore, or import from Catima.</source><translation>Menü: rendezés, mentés, visszaállítás vagy átvétel a Catimából.</translation></message>
+    <message><source>Documents</source><translation>Igazolványok</translation></message>
+    <message><source>Documents are encrypted with a PIN of their own. They are not in the card backup: use Encrypted backup on the Documents page.</source><translation>Az igazolványokat saját PIN-kód titkosítja. A kártyák mentésében nincsenek benne: az igazolványok oldalán van hozzájuk titkosított mentés.</translation></message>
+    <message><source>They do not replace the originals.</source><translation>Az eredetit nem helyettesítik.</translation></message>
+    <message><source>Keys</source><translation>Billentyűk</translation></message>
+    <message><source>C: add a card or document</source><translation>C: új kártya vagy igazolvány</translation></message>
+    <message><source>Q: barcode of the favourite card</source><translation>Q: a kedvenc kártya vonalkódja</translation></message>
+    <message><source>D: documents</source><translation>D: igazolványok</translation></message>
+    <message><source>E: edit what is open</source><translation>E: a megnyitott elem szerkesztése</translation></message>
+    <message><source>L: lock the documents</source><translation>L: az igazolványok zárolása</translation></message>
+    <message><source>T / B: top / bottom of the list</source><translation>T / B: a lista teteje / alja</translation></message>
+    <message><source>The keys do not work while you are typing in a field.</source><translation>A billentyűk nem működnek, amíg egy mezőbe írsz.</translation></message>
+</context>
+<context>
+    <name>FeedbackPage</name>
+    <message><source>Bug report / feedback</source><translation>Hibajelentés / visszajelzés</translation></message>
+    <message><source>How it works</source><translation>Hogyan működik?</translation></message>
+    <message><source>This opens an e-mail to %1. You see the whole message before you send it. English or Hungarian is fine.</source><translation>E-mailt nyit meg a %1 címre. Küldés előtt a teljes levelet látod. Magyarul is írhatsz.</translation></message>
+    <message><source>Details</source><translation>Részletek</translation></message>
+    <message><source>Category</source><translation>Kategória</translation></message>
+    <message><source>Bug report</source><translation>Hibajelentés</translation></message>
+    <message><source>Idea</source><translation>Ötlet</translation></message>
+    <message><source>Question</source><translation>Kérdés</translation></message>
+    <message><source>Short subject</source><translation>Rövid tárgy</translation></message>
+    <message><source>What happened? What did you do just before, and what did you expect?</source><translation>Mi történt? Mit csináltál közvetlenül előtte, és mit vártál?</translation></message>
+    <message><source>Describe it in a few sentences</source><translation>Írd le pár mondatban</translation></message>
+    <message><source>Added by itself: %1</source><translation>Magától bekerül: %1</translation></message>
+    <message><source>Open the e-mail</source><translation>E-mail megnyitása</translation></message>
+    <message><source>No e-mail on this phone?</source><translation>Nincs e-mail ezen a telefonon?</translation></message>
+    <message><source>Scan this code with another device to open the form on GitHub. It needs a GitHub account, and what you write there is public.</source><translation>Olvasd be ezt a kódot egy másik eszközzel, és megnyílik az űrlap a GitHubon. GitHub-fiók kell hozzá, és amit oda írsz, az nyilvános.</translation></message>
 </context>
 </TS>
